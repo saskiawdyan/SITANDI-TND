@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penggunaan TNDE - SITANDI</title>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+    <th:block th:replace="~{common/context-path :: context-path}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+
+    <style>
+        .opd-autocomplete-wrap {
+            position: relative;
+        }
+
+        #opdSuggestions {
+            position: absolute;
+            z-index: 1080;
+            width: 100%;
+            max-height: 260px;
+            overflow-y: auto;
+            background: #fff;
+            border: 1px solid #ced4da;
+            border-radius: .375rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,.12);
+            display: none;
+        }
+
+        .opd-suggestion {
+            padding: .6rem .75rem;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .opd-suggestion:last-child {
+            border-bottom: 0;
+        }
+
+        .opd-suggestion:hover,
+        .opd-suggestion.active {
+            background: #f1f5ff;
+        }
+
+        .opd-suggestion small {
+            display: block;
+            color: #6c757d;
+        }
+
+        #wilayahManualWrap {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+
+<div class="app-wrapper">
+
+    <div th:replace="~{common/header :: header}"></div>
+    <div th:replace="~{common/sidebar :: sidebar}"></div>
+
+    <main class="app-main">
+
+        <div class="app-content-header">
+            <div class="container-fluid">
+                <div class="row">
+
+                    <div class="col-sm-6">
+                        <h3 class="mb-0">Penggunaan TNDE</h3>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <ol class="breadcrumb float-sm-end">
+                            <li class="breadcrumb-item">
+                                <a th:href="@{/admin/dashboard}">Dashboard</a>
+                            </li>
+                            <li class="breadcrumb-item active">Penggunaan TNDE</li>
+                        </ol>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="app-content">
+            <div class="container-fluid">
+
+                <div class="card card-primary card-outline">
+
+                    <div class="card-header">
+                        <h3 class="card-title">Data Penggunaan TNDE per OPD</h3>
+
+                        <div class="card-tools">
+                            <button type="button"
+                                    class="btn btn-primary btn-sm"
+                                    onclick="bukaModalTambah()">
+                                <i class="bi bi-plus-lg"></i> Tambah Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Data penggunaan TNDE disimpan satu data untuk setiap OPD.
+                            Untuk memasukkan data triwulan terbaru, gunakan fitur edit
+                            agar data sebelumnya diperbarui.
+                        </div>
+
+                        <div id="alertContainer"></div>
+
+                        <div class="mb-3">
+    <input type="text"
+           id="searchOPD"
+           class="form-control"
+           placeholder="Cari nama OPD..."
+           autocomplete="off">
+</div>
+
+                        <div class="table-responsive">
+
+                            <table class="table table-bordered table-striped align-middle">
+
+                                <thead>
+                                    <tr>
+                                        <th>No.</th>
+                                        <th>Nama OPD</th>
+                                        <th>Surat Masuk</th>
+                                        <th>Surat Keluar</th>
+                                        <th>Disposisi</th>
+                                        <th>Total</th>
+                                        <th>Periode</th>
+                                        <th>Tanggal Data</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody id="tabelPenggunaan">
+                                    <tr>
+                                        <td colspan="9" class="text-center">
+                                            Memuat data...
+                                        </td>
+                                    </tr>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <div th:replace="~{common/footer :: footer}"></div>
+
+</div>
+
+
+<!-- MODAL TAMBAH/EDIT DATA -->
+<div class="modal fade"
+     id="modalPenggunaan"
+     tabindex="-1"
+     aria-labelledby="judulModal"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-lg">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="judulModal">
+                    Tambah Data Penggunaan TNDE
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <div id="modalAlert"></div>
+
+                <form id="formPenggunaan">
+
+                    <input type="hidden" id="dataId">
+
+                    <!-- OPD AUTOCOMPLETE -->
+                    <div class="mb-3" id="opdPickerWrap">
+
+                        <label for="opdSearch" class="form-label">
+                            Organisasi Perangkat Daerah
+                        </label>
+
+                        <input type="hidden" id="opdId">
+
+                        <div class="opd-autocomplete-wrap">
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="opdSearch"
+                                   placeholder="Ketik nama OPD..."
+                                   autocomplete="off"
+                                   required>
+
+                            <div id="opdSuggestions" role="listbox"></div>
+
+                        </div>
+
+                        <div class="form-text">
+                            Pilih OPD yang tersedia atau ketik nama OPD baru
+                            untuk menambahkannya.
+                        </div>
+
+                        <!-- PEMILIHAN WILAYAH MANUAL -->
+                        <div class="mt-2" id="wilayahManualWrap">
+
+                            <label for="wilayahManual" class="form-label">
+                                Wilayah OPD (perlu dipilih manual)
+                            </label>
+
+                            <select class="form-select" id="wilayahManual">
+                                <option value="">Pilih wilayah</option>
+                            </select>
+
+                            <button type="button"
+                                    class="btn btn-outline-primary btn-sm mt-2"
+                                    id="btnBuatOpdWilayah"
+                                    onclick="buatOpdDenganWilayah()">
+                                Tambah OPD di wilayah ini
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- DATA SURAT -->
+                    <div class="row">
+
+                        <div class="col-md-4 mb-3">
+
+                            <label for="suratMasuk" class="form-label">
+                                Surat Masuk
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="suratMasuk"
+                                   min="0"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+
+                            <label for="suratKeluar" class="form-label">
+                                Surat Keluar
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="suratKeluar"
+                                   min="0"
+                                   required>
+
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+
+                            <label for="disposisi" class="form-label">
+                                Disposisi
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="disposisi"
+                                   min="0"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PERIODE -->
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="triwulan" class="form-label">
+                                Periode Triwulan
+                            </label>
+
+                            <select class="form-select" id="triwulan" required>
+
+                                <option value="">Pilih Triwulan</option>
+                                <option value="TW 1">Triwulan I</option>
+                                <option value="TW 2">Triwulan II</option>
+                                <option value="TW 3">Triwulan III</option>
+                                <option value="TW 4">Triwulan IV</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+
+                            <label for="tahun" class="form-label">
+                                Tahun
+                            </label>
+
+                            <input type="number"
+                                   class="form-control"
+                                   id="tahun"
+                                   min="2000"
+                                   max="2100"
+                                   required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- TANGGAL DATA -->
+                    <div class="mb-3">
+
+                        <label for="tanggalData" class="form-label">
+                            Tanggal Data
+                        </label>
+
+                        <input type="date"
+                               class="form-control"
+                               id="tanggalData"
+                               required>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Batal
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        onclick="simpanData()">
+                    Simpan
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
+
+
+<script>
+
+    // =========================================================
+    // KONFIGURASI API
+    // =========================================================
+
+    const API_PENGGUNAAN = '/api/v1/penggunaan-tnde';
+    const API_OPD = '/api/v1/opd';
+    const API_WILAYAH = `${API_OPD}/wilayah`;
+    const API_OPD_CREATE = `${API_OPD}/auto-create`;
+
+    let modalPenggunaan;
+
+    let daftarOpd = [];
+    let daftarWilayah = [];
+
+    let debounceSearch;
+    let modeEdit = false;
+
+    // OPD baru yang dibuat selama sesi modal berlangsung
+    let opdSementaraIds = new Set();
+
+    // Penanda sesi modal
+    let sesiModal = 0;
+
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const modalElement = document.getElementById('modalPenggunaan');
+
+        modalPenggunaan = new bootstrap.Modal(modalElement);
+
+        // Ketika modal benar-benar ditutup, bersihkan OPD sementara.
+        modalElement.addEventListener('hidden.bs.modal', async () => {
+
+            sesiModal++;
+
+            await bersihkanOpdSementara();
+
+        });
+
+        muatDaftarOpd();
+        muatDaftarWilayah();
+        muatDataPenggunaan();
+
+        document.getElementById('searchOPD').addEventListener('input', filterTabelOPD);
+
+        document.getElementById('opdSearch')
+            .addEventListener('input', onOpdInput);
+
+        document.getElementById('opdSearch')
+            .addEventListener('focus', onOpdInput);
+
+        document.addEventListener('click', e => {
+
+            if (!e.target.closest('.opd-autocomplete-wrap')) {
+                tutupSuggestions();
+            }
+
+        });
+
+    });
+
+
+    // =========================================================
+    // CSRF
+    // =========================================================
+
+    function ambilCsrfToken() {
+
+        const cookie = document.cookie
+            .split('; ')
+            .find(row => row.startsWith('XSRF-TOKEN='));
+
+        return cookie
+            ? decodeURIComponent(cookie.split('=')[1])
+            : null;
+
+    }
+
+
+    function headerRequest() {
+
+        const headers = {
+            'Content-Type': 'application/json'
+        };
+
+        const token = ambilCsrfToken();
+
+        if (token) {
+            headers['X-XSRF-TOKEN'] = token;
+        }
+
+        return headers;
+
+    }
+
+
+    // =========================================================
+    // CATAT OPD SEMENTARA
+    // =========================================================
+
+    async function catatOpdSementara(opd, sesiSaatMulai) {
+
+        if (!opd || !opd.id) return;
+
+        // Jika modal sudah ditutup saat request pembuatan masih berjalan,
+        // OPD yang baru dibuat langsung dibersihkan.
+        if (sesiSaatMulai !== sesiModal) {
+
+            await hapusOpdSementara(opd.id);
+
+            return;
+        }
+
+        opdSementaraIds.add(Number(opd.id));
+
+    }
+
+
+    // =========================================================
+    // HAPUS OPD SEMENTARA
+    // =========================================================
+
+    async function hapusOpdSementara(id) {
+
+        try {
+
+            const response = await fetch(
+                `${API_OPD}/${id}/temporary`,
+                {
+                    method: 'DELETE',
+                    headers: headerRequest()
+                }
+            );
+
+            if (response.ok || response.status === 404) {
+
+                // Hapus dari daftar autocomplete lokal.
+                daftarOpd = daftarOpd.filter(
+                    opd => Number(opd.id) !== Number(id)
+                );
+
+                return true;
+            }
+
+            if (response.status === 409) {
+
+                console.warn(
+                    `OPD ${id} tidak dihapus karena sudah digunakan.`
+                );
+
+                return false;
+            }
+
+            throw new Error(
+                await response.text() || 'Gagal membersihkan OPD sementara.'
+            );
+
+        } catch (error) {
+
+            console.error('Cleanup OPD gagal:', error);
+
+            tampilkanAlert(
+                'Pembersihan OPD sementara gagal: ' + error.message,
+                'warning'
+            );
+
+            return false;
+        }
+
+    }
+
+
+    // =========================================================
+    // BERSIHKAN SEMUA OPD SEMENTARA
+    // =========================================================
+
+    async function bersihkanOpdSementara(keepId = null) {
+
+        const ids = [...opdSementaraIds];
+
+        opdSementaraIds.clear();
+
+        for (const id of ids) {
+
+            if (keepId !== null && Number(id) === Number(keepId)) {
+                continue;
+            }
+
+            await hapusOpdSementara(id);
+        }
+
+    }
+
+
+    // =========================================================
+    // LOAD OPD
+    // =========================================================
+
+    async function muatDaftarOpd() {
+
+        try {
+
+            const response = await fetch(API_OPD, {
+                method: 'GET',
+                headers: headerRequest()
+            });
+
+            if (!response.ok) {
+                throw new Error('Gagal mengambil daftar OPD.');
+            }
+
+            daftarOpd = await response.json();
+
+        } catch (error) {
+
+            tampilkanAlert(
+                'Gagal memuat daftar OPD: ' + error.message,
+                'danger'
+            );
+
+        }
+
+    }
+
+
+    // =========================================================
+    // LOAD WILAYAH
+    // =========================================================
+
+    async function muatDaftarWilayah() {
+
+        try {
+
+            const response = await fetch(API_WILAYAH, {
+                method: 'GET',
+                headers: headerRequest()
+            });
+
+            if (!response.ok) {
+                throw new Error('Gagal mengambil daftar wilayah.');
+            }
+
+            daftarWilayah = await response.json();
+
+            const select = document.getElementById('wilayahManual');
+
+            select.innerHTML = '<option value="">Pilih wilayah</option>';
+
+            daftarWilayah.forEach(w => {
+
+                const opt = document.createElement('option');
+
+                opt.value = w.id;
+
+                opt.textContent = w.parentId
+                    ? `${w.nama}`
+                    : `${w.nama} (Provinsi)`;
+
+                select.appendChild(opt);
+
+            });
+
+        } catch (error) {
+
+            tampilkanAlert(
+                'Gagal memuat wilayah: ' + error.message,
+                'danger'
+            );
+
+        }
+
+    }
+
+
+    // =========================================================
+    // AUTOCOMPLETE OPD
+    // =========================================================
+
+    async function onOpdInput() {
+
+        if (modeEdit) return;
+
+        const input = document.getElementById('opdSearch');
+        const hidden = document.getElementById('opdId');
+
+        hidden.value = '';
+
+        document.getElementById('wilayahManualWrap').style.display = 'none';
+
+        const keyword = input.value.trim();
+
+        clearTimeout(debounceSearch);
+
+        if (!keyword) {
+
+            tutupSuggestions();
+
+            return;
+        }
+
+        debounceSearch = setTimeout(async () => {
+
+            let hasil = [];
+
+            try {
+
+                const res = await fetch(
+                    `${API_OPD}/search?q=${encodeURIComponent(keyword)}`,
+                    {
+                        headers: headerRequest()
+                    }
+                );
+
+                if (res.ok) {
+                    hasil = await res.json();
+                }
+
+            } catch (e) {
+                // Fallback menggunakan daftar OPD lokal.
+            }
+
+            if (!hasil.length) {
+
+                hasil = daftarOpd
+                    .filter(o =>
+                        (o.namaOpd || '')
+                            .toLowerCase()
+                            .includes(keyword.toLowerCase())
+                    )
+                    .slice(0, 10);
+
+            }
+
+            tampilkanSuggestions(hasil, keyword);
+
+        }, 220);
+
+    }
+
+
+    // =========================================================
+    // MENAMPILKAN SUGGESTION
+    // =========================================================
+
+    function tampilkanSuggestions(hasil, keyword) {
+
+        const box = document.getElementById('opdSuggestions');
+
+        box.innerHTML = '';
+        box.style.display = 'block';
+
+        hasil.slice(0, 10).forEach(opd => {
+
+            const item = document.createElement('div');
+
+            item.className = 'opd-suggestion';
+            item.setAttribute('role', 'option');
+            item.textContent = opd.namaOpd;
+
+            item.addEventListener('mousedown', e => {
+
+                e.preventDefault();
+
+                pilihOpd(opd);
+
+            });
+
+            box.appendChild(item);
+
+        });
+
+
+        // Cek apakah OPD sudah ada dengan nama yang sama.
+        const exact = hasil.some(o =>
+            (o.namaOpd || '').toLowerCase() === keyword.toLowerCase()
+        );
+
+
+        // Jika belum ada, tampilkan opsi tambah OPD.
+        if (!exact) {
+
+            const add = document.createElement('div');
+
+            add.className = 'opd-suggestion text-primary fw-semibold';
+
+            add.innerHTML = `
+                <i class="bi bi-plus-circle"></i>
+                Tambah OPD:
+                <span class="text-dark"></span>
+            `;
+
+            add.querySelector('span').textContent = keyword;
+
+            add.addEventListener('mousedown', e => {
+
+                e.preventDefault();
+
+                mulaiBuatOpd(keyword);
+
+            });
+
+            box.appendChild(add);
+
+        }
+
+
+        if (!box.children.length) {
+
+            box.innerHTML = `
+                <div class="opd-suggestion text-muted">
+                    Tidak ada hasil.
+                </div>
+            `;
+
+        }
+
+    }
+
+
+    // =========================================================
+    // PILIH OPD
+    // =========================================================
+
+    function pilihOpd(opd) {
+
+        document.getElementById('opdId').value = opd.id;
+
+        document.getElementById('opdSearch').value = opd.namaOpd;
+
+        tutupSuggestions();
+
+        document.getElementById('wilayahManualWrap').style.display = 'none';
+
+    }
+
+
+    // =========================================================
+    // MULAI BUAT OPD
+    // =========================================================
+
+    function mulaiBuatOpd(nama) {
+
+        document.getElementById('opdId').value = '';
+
+        document.getElementById('opdSearch').value = nama;
+
+        tutupSuggestions();
+
+        buatOpdOtomatis(nama);
+
+    }
+
+
+    // =========================================================
+    // AUTO CREATE OPD
+    // =========================================================
+
+    async function buatOpdOtomatis(nama) {
+
+        if (!nama.trim()) return;
+
+        const sesiSaatMulai = sesiModal;
+
+        try {
+
+            const res = await fetch(API_OPD_CREATE, {
+
+                method: 'POST',
+
+                headers: headerRequest(),
+
+                body: JSON.stringify({
+                    namaOpd: nama.trim()
+                })
+
+            });
+
+
+            // Wilayah tidak dikenali.
+            if (res.status === 422) {
+
+                if (sesiSaatMulai !== sesiModal) return;
+
+                document.getElementById('wilayahManualWrap').style.display = 'block';
+
+                tampilkanAlertModal(
+                    'Wilayah OPD belum dapat dikenali otomatis. Silakan pilih wilayah, lalu klik Tambah OPD di wilayah ini.',
+                    'warning'
+                );
+
+                return;
+
+            }
+
+
+            // OPD duplikat: gunakan OPD yang sudah ada.
+            if (res.status === 409) {
+
+                const existing = await res.json();
+
+                if (sesiSaatMulai !== sesiModal) return;
+
+                pilihOpd(existing);
+
+                tampilkanAlertModal(
+                    'OPD tersebut sudah terdaftar di wilayah yang sama dan telah dipilih.',
+                    'info'
+                );
+
+                return;
+
+            }
+
+
+            if (!res.ok) {
+
+                throw new Error(
+                    await res.text() || 'Gagal membuat OPD.'
+                );
+
+            }
+
+
+            // OPD berhasil dibuat.
+            const opd = await res.json();
+
+            await catatOpdSementara(opd, sesiSaatMulai);
+
+            // Jika modal sudah ditutup, jangan lanjut memilih OPD.
+            if (sesiSaatMulai !== sesiModal) return;
+
+            daftarOpd.push(opd);
+
+            pilihOpd(opd);
+
+            tampilkanAlertModal(
+                'OPD baru berhasil ditambahkan dan dipilih.',
+                'success'
+            );
+
+        } catch (error) {
+
+            if (sesiSaatMulai === sesiModal) {
+                tampilkanAlertModal(error.message, 'danger');
+            }
+
+        }
+
+    }
+
+
+    // =========================================================
+    // BUAT OPD DENGAN WILAYAH MANUAL
+    // =========================================================
+
+    async function buatOpdDenganWilayah() {
+
+        const sesiSaatMulai = sesiModal;
+
+        const nama = document.getElementById('opdSearch').value.trim();
+
+        const wilayahId = Number(
+            document.getElementById('wilayahManual').value
+        );
+
+
+        if (!nama) {
+
+            tampilkanAlertModal(
+                'Nama OPD belum diisi.',
+                'danger'
+            );
+
+            return;
+
+        }
+
+
+        if (!wilayahId) {
+
+            tampilkanAlertModal(
+                'Silakan pilih wilayah terlebih dahulu.',
+                'warning'
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            const res = await fetch(API_OPD_CREATE, {
+
+                method: 'POST',
+
+                headers: headerRequest(),
+
+                body: JSON.stringify({
+                    namaOpd: nama,
+                    wilayahId: wilayahId
+                })
+
+            });
+
+
+            // OPD sudah ada.
+            if (res.status === 409) {
+
+                const existing = await res.json();
+
+                if (sesiSaatMulai !== sesiModal) return;
+
+                pilihOpd(existing);
+
+                tampilkanAlertModal(
+                    'OPD sudah terdaftar di wilayah tersebut dan dipilih.',
+                    'info'
+                );
+
+                return;
+
+            }
+
+
+            if (!res.ok) {
+
+                throw new Error(
+                    await res.text() || 'Gagal membuat OPD.'
+                );
+
+            }
+
+
+            const opd = await res.json();
+
+            await catatOpdSementara(opd, sesiSaatMulai);
+
+            if (sesiSaatMulai !== sesiModal) return;
+
+            daftarOpd.push(opd);
+
+            pilihOpd(opd);
+
+            document.getElementById('wilayahManualWrap').style.display = 'none';
+
+            tampilkanAlertModal(
+                'OPD berhasil dibuat dan dipilih.',
+                'success'
+            );
+
+        } catch (error) {
+
+            if (sesiSaatMulai === sesiModal) {
+
+                tampilkanAlertModal(
+                    error.message,
+                    'danger'
+                );
+
+            }
+
+        }
+
+    }
+
+
+    // =========================================================
+    // TUTUP AUTOCOMPLETE
+    // =========================================================
+
+    function tutupSuggestions() {
+
+        const box = document.getElementById('opdSuggestions');
+
+        box.style.display = 'none';
+
+        box.innerHTML = '';
+
+    }
+
+
+    // =========================================================
+    // LOAD DATA PENGGUNAAN TNDE
+    // =========================================================
+
+    function filterTabelOPD() {
+        const tbody = document.getElementById('tabelPenggunaan');
+        const keyword = document.getElementById('searchOPD').value.trim().toLowerCase();
+        const pesanKosong = tbody.querySelector('[data-search-empty="true"]');
+        if (pesanKosong) pesanKosong.remove();
+
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        let jumlahCocok = 0;
+        rows.forEach(row => {
+            if (row.querySelector('td[colspan]')) { row.style.display = ''; return; }
+            const namaOpd = row.cells[1]?.textContent?.trim().toLowerCase() || '';
+            const cocok = !keyword || namaOpd.includes(keyword);
+            row.style.display = cocok ? '' : 'none';
+            if (cocok) jumlahCocok++;
+        });
+
+        if (keyword && jumlahCocok === 0 && rows.some(row => !row.querySelector('td[colspan]'))) {
+            const rowKosong = document.createElement('tr');
+            rowKosong.setAttribute('data-search-empty', 'true');
+            const cell = document.createElement('td');
+            cell.colSpan = 9;
+            cell.className = 'text-center text-muted py-3';
+            cell.textContent = 'OPD tidak ditemukan.';
+            rowKosong.appendChild(cell);
+            tbody.appendChild(rowKosong);
+        }
+    }
+
+
+    async function muatDataPenggunaan() {
+
+        const tbody = document.getElementById('tabelPenggunaan');
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="9" class="text-center">
+                    Memuat data...
+                </td>
+            </tr>
+        `;
+
+        try {
+
+            const response = await fetch(API_PENGGUNAAN, {
+
+                method: 'GET',
+
+                headers: headerRequest()
+
+            });
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    'Gagal mengambil data penggunaan TNDE.'
+                );
+
+            }
+
+
+            const data = await response.json();
+
+            tbody.innerHTML = '';
+
+
+            if (!data || data.length === 0) {
+
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="text-center">
+                            Belum ada data OPD.
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            data.forEach((item, index) => {
+
+                const namaOpd = item.namaOpd || '-';
+
+                const total = item.id == null
+                    ? '-'
+                    : (
+                        item.totalPenggunaan ??
+                        (
+                            Number(item.suratMasuk || 0) +
+                            Number(item.suratKeluar || 0) +
+                            Number(item.disposisi || 0)
+                        )
+                    );
+
+                const periode = item.triwulan && item.tahun
+                    ? `${item.triwulan} ${item.tahun}`
+                    : '-';
+
+
+                const row = document.createElement('tr');
+
+
+                [
+                    index + 1,
+                    namaOpd,
+                    item.suratMasuk ?? '-',
+                    item.suratKeluar ?? '-',
+                    item.disposisi ?? '-',
+                    total,
+                    periode,
+                    item.tanggalData || '-'
+                ].forEach(value => {
+
+                    const cell = document.createElement('td');
+
+                    cell.textContent = value ?? '-';
+
+                    row.appendChild(cell);
+
+                });
+
+
+                // Tombol aksi.
+                const actionCell = document.createElement('td');
+
+                if (item.id == null) {
+
+                    // OPD belum memiliki data penggunaan.
+                    const btnTambah = document.createElement('button');
+
+                    btnTambah.type = 'button';
+                    btnTambah.className = 'btn btn-primary btn-sm';
+                    btnTambah.title = 'Tambah Data Penggunaan';
+                    btnTambah.innerHTML = '<i class="bi bi-plus-lg"></i> Tambah';
+
+                    btnTambah.addEventListener('click', () => {
+                        tambahDataUntukOpd(item.opdId, item.namaOpd);
+                    });
+
+                    actionCell.appendChild(btnTambah);
+
+                } else {
+
+                    // OPD sudah memiliki data penggunaan.
+                    const btnEdit = document.createElement('button');
+
+                    btnEdit.type = 'button';
+                    btnEdit.className = 'btn btn-warning btn-sm me-1';
+                    btnEdit.title = 'Edit';
+                    btnEdit.innerHTML = '<i class="bi bi-pencil"></i>';
+
+                    btnEdit.addEventListener('click', () => {
+                        editData(item.id);
+                    });
+
+                    const btnHapus = document.createElement('button');
+
+                    btnHapus.type = 'button';
+                    btnHapus.className = 'btn btn-danger btn-sm';
+                    btnHapus.title = 'Hapus';
+                    btnHapus.innerHTML = '<i class="bi bi-trash"></i>';
+
+                    btnHapus.addEventListener('click', () => {
+                        hapusData(item.id);
+                    });
+
+                    actionCell.appendChild(btnEdit);
+                    actionCell.appendChild(btnHapus);
+                }
+
+                row.appendChild(actionCell);
+
+                tbody.appendChild(row);
+
+            });
+            filterTabelOPD();
+
+        } catch (error) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="text-center text-danger">
+                        ${escapeHtml(error.message)}
+                    </td>
+                </tr>
+            `;
+
+        }
+
+    }
+
+
+    // =========================================================
+    // MODAL TAMBAH
+    // =========================================================
+
+    function bukaModalTambah() {
+
+        sesiModal++;
+
+        document.getElementById('formPenggunaan').reset();
+
+        document.getElementById('dataId').value = '';
+
+        document.getElementById('opdId').value = '';
+
+        document.getElementById('opdSearch').value = '';
+
+        document.getElementById('opdSearch').disabled = false;
+
+        modeEdit = false;
+
+        document.getElementById('wilayahManualWrap').style.display = 'none';
+
+        document.getElementById('judulModal').textContent =
+            'Tambah Data Penggunaan TNDE';
+
+        document.getElementById('modalAlert').innerHTML = '';
+
+        document.getElementById('tahun').value =
+            new Date().getFullYear();
+
+        modalPenggunaan.show();
+
+    }
+
+
+    // =========================================================
+    // TAMBAH DATA UNTUK OPD YANG BELUM MEMILIKI PENGGUNAAN
+    // =========================================================
+
+    function tambahDataUntukOpd(opdId, namaOpd) {
+
+        sesiModal++;
+
+        document.getElementById('formPenggunaan').reset();
+
+        document.getElementById('dataId').value = '';
+
+        document.getElementById('opdId').value = opdId;
+
+        document.getElementById('opdSearch').value = namaOpd;
+
+        document.getElementById('opdSearch').disabled = true;
+
+        modeEdit = false;
+
+        document.getElementById('wilayahManualWrap').style.display = 'none';
+
+        document.getElementById('judulModal').textContent =
+            'Tambah Data Penggunaan TNDE';
+
+        document.getElementById('modalAlert').innerHTML = '';
+
+        document.getElementById('tahun').value =
+            new Date().getFullYear();
+
+        modalPenggunaan.show();
+
+    }
+
+
+    // =========================================================
+    // EDIT DATA
+    // =========================================================
+
+    async function editData(id) {
+
+        try {
+
+            const response = await fetch(
+                `${API_PENGGUNAAN}/${id}`,
+                {
+                    method: 'GET',
+                    headers: headerRequest()
+                }
+            );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    'Gagal mengambil detail data.'
+                );
+
+            }
+
+
+            const item = await response.json();
+
+            // Sesi edit baru.
+            sesiModal++;
+
+            document.getElementById('dataId').value = item.id;
+
+            document.getElementById('opdId').value = item.opdId || '';
+
+            document.getElementById('opdSearch').value =
+                item.namaOpd || '';
+
+            document.getElementById('opdSearch').disabled = true;
+
+            modeEdit = true;
+
+
+            document.getElementById('suratMasuk').value =
+                item.suratMasuk ?? 0;
+
+            document.getElementById('suratKeluar').value =
+                item.suratKeluar ?? 0;
+
+            document.getElementById('disposisi').value =
+                item.disposisi ?? 0;
+
+            document.getElementById('triwulan').value =
+                item.triwulan ?? '';
+
+            document.getElementById('tahun').value =
+                item.tahun ?? new Date().getFullYear();
+
+            document.getElementById('tanggalData').value =
+                item.tanggalData ?? '';
+
+
+            document.getElementById('judulModal').textContent =
+                'Edit Data Penggunaan TNDE';
+
+            document.getElementById('modalAlert').innerHTML = '';
+
+            document.getElementById('wilayahManualWrap').style.display = 'none';
+
+            modalPenggunaan.show();
+
+        } catch (error) {
+
+            tampilkanAlert(
+                error.message,
+                'danger'
+            );
+
+        }
+
+    }
+
+
+    // =========================================================
+    // SIMPAN DATA
+    // =========================================================
+
+    async function simpanData() {
+
+        const form = document.getElementById('formPenggunaan');
+
+        if (!form.reportValidity()) return;
+
+
+        const id = document.getElementById('dataId').value;
+
+
+        const data = {
+
+            opd: {
+                id: Number(
+                    document.getElementById('opdId').value
+                )
+            },
+
+            suratMasuk: Number(
+                document.getElementById('suratMasuk').value
+            ),
+
+            suratKeluar: Number(
+                document.getElementById('suratKeluar').value
+            ),
+
+            disposisi: Number(
+                document.getElementById('disposisi').value
+            ),
+
+            triwulan: document.getElementById('triwulan').value,
+
+            tahun: Number(
+                document.getElementById('tahun').value
+            ),
+
+            tanggalData: document.getElementById('tanggalData').value
+
+        };
+
+
+        if (!id && !data.opd.id) {
+
+            tampilkanAlertModal(
+                'Silakan pilih OPD dari daftar atau tambahkan OPD baru terlebih dahulu.',
+                'danger'
+            );
+
+            return;
+
+        }
+
+
+        const url = id
+            ? `${API_PENGGUNAAN}/${id}`
+            : API_PENGGUNAAN;
+
+        const method = id
+            ? 'PUT'
+            : 'POST';
+
+
+        try {
+
+            const response = await fetch(url, {
+
+                method: method,
+
+                headers: headerRequest(),
+
+                body: JSON.stringify(data)
+
+            });
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    await response.text() ||
+                    'Gagal menyimpan data.'
+                );
+
+            }
+
+
+            // Simpan berhasil.
+            // Pertahankan OPD yang dipakai dan bersihkan OPD sementara lain.
+            await bersihkanOpdSementara(data.opd.id);
+
+            modalPenggunaan.hide();
+
+
+            tampilkanAlert(
+                id
+                    ? 'Data penggunaan TNDE berhasil diperbarui.'
+                    : 'Data penggunaan TNDE berhasil ditambahkan.',
+                'success'
+            );
+
+
+            muatDataPenggunaan();
+
+        } catch (error) {
+
+            tampilkanAlertModal(
+                error.message,
+                'danger'
+            );
+
+        }
+
+    }
+
+
+    // =========================================================
+    // HAPUS DATA
+    // =========================================================
+
+    async function hapusData(id) {
+
+        if (!confirm(
+            'Apakah Anda yakin ingin menghapus data penggunaan TNDE ini?'
+        )) {
+            return;
+        }
+
+
+        try {
+
+            const response = await fetch(
+                `${API_PENGGUNAAN}/${id}`,
+                {
+                    method: 'DELETE',
+                    headers: headerRequest()
+                }
+            );
+
+
+            if (!response.ok) {
+
+                throw new Error(
+                    await response.text() ||
+                    'Gagal menghapus data.'
+                );
+
+            }
+
+
+            tampilkanAlert(
+                'Data penggunaan TNDE berhasil dihapus.',
+                'success'
+            );
+
+            muatDataPenggunaan();
+
+        } catch (error) {
+
+            tampilkanAlert(
+                error.message,
+                'danger'
+            );
+
+        }
+
+    }
+
+
+    // =========================================================
+    // ALERT
+    // =========================================================
+
+    function tampilkanAlert(pesan, tipe) {
+
+        const container = document.getElementById('alertContainer');
+
+        container.innerHTML = `
+            <div class="alert alert-${tipe} alert-dismissible fade show"
+                 role="alert">
+
+                ${escapeHtml(pesan)}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        `;
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+
+    }
+
+
+    function tampilkanAlertModal(pesan, tipe) {
+
+        document.getElementById('modalAlert').innerHTML = `
+            <div class="alert alert-${tipe}" role="alert">
+                ${escapeHtml(pesan)}
+            </div>
+        `;
+
+    }
+
+
+    // =========================================================
+    // ESCAPE HTML
+    // =========================================================
+
+    function escapeHtml(value) {
+
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+
+        }[char]));
+
+    }
+
+</script>
+
+</body>
+</html>
