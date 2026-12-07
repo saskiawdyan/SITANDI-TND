@@ -1,155 +1,281 @@
+
 <!DOCTYPE html>
-<html lang="id" xmlns:th="http://www.thymeleaf.org"
+<html lang="id"
+      xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <body>
-    <!--
-      ============================================================
-      AdminLTE 4 — App Header (top navigation bar)
-      ============================================================
-      • .app-header      — fixed top bar
-      • .navbar-brand    — brand link (logo + app name)
-      • #sidebarToggle   — toggle button for sidebar (data-lte-toggle="sidebar")
-      ============================================================
-    -->
-    <header th:fragment="header" class="app-header navbar navbar-expand-md">
+
+    <header th:fragment="header" class="app-header navbar navbar-expand-md sitandi-header">
+
         <div class="container-fluid">
 
-            <!-- Brand (logo + app name) -->
-            <a th:href="@{/admin/dashboard}" class="navbar-brand text-nowrap me-auto me-md-3">
-                <img th:src="@{/images/logo-tu.svg}" alt="Logo TU" class="brand-image d-inline-flex me-2"
-                     style="height: 32px; width: 32px;">
-                <span class="fw-bold fs-6 lh-1">
-                    SITANDI <span class="text-success">TND</span>
+            <!-- Brand: Nama Aplikasi -->
+            <a th:href="@{/admin/dashboard}"
+               class="navbar-brand text-nowrap me-auto me-md-3">
+
+                <span class="fw-bold fs-5 lh-1 header-brand-title">
+                    Sistem Tata Naskah Dinas
                 </span>
+
             </a>
 
+            <!-- Hamburger Mobile -->
+            <button class="navbar-toggler d-md-none order-1"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle menu">
 
-
-            <!-- Single hamburger for mobile (toggles combined menu) -->
-            <button class="navbar-toggler d-md-none order-1" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle menu">
                 <span class="navbar-toggler-icon"></span>
+
             </button>
 
-            <!-- Combined navigation (on mobile: overlay with all items; on desktop: top navbar only) -->
+            <!-- Combined Navigation -->
             <div class="collapse navbar-collapse order-3" id="navbarNav">
-                <!-- DESKTOP NAVBAR (hidden on mobile) -->
+
+                <!-- DESKTOP NAVBAR -->
                 <ul class="navbar-nav ms-auto d-none d-md-flex align-items-center">
-                    <!-- Global Search -->
-                    <li class="nav-item me-3" sec:authorize="isAuthenticated()">
-                        <div class="position-relative" style="width: 280px;">
-                            <div class="input-group input-group-sm">
-                                <input type="text" id="globalSearchInput" class="form-control"
-                                       placeholder="Cari personal, OPD, user..." autocomplete="off">
-                                <button class="btn btn-outline-secondary" type="button" disabled>
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </div>
-                            <div id="globalSearchResults"
-                                 class="dropdown-menu w-100 shadow d-none"
-                                 style="max-height: 350px; overflow-y: auto;"></div>
-                        </div>
-                    </li>
+
+                    <!-- Surat Masuk -->
                     <li class="nav-item" sec:authorize="isAuthenticated()">
                         <a th:href="@{/surat-masuk}" class="nav-link">
-                            <i class="bi bi-envelope me-1"></i>Surat Masuk
+                            <i class="bi bi-envelope me-1"></i>
+                            Surat Masuk
                         </a>
                     </li>
+
+                    <!-- Ganti Password -->
                     <li class="nav-item" sec:authorize="isAuthenticated()">
                         <a th:href="@{/ganti-password}" class="nav-link">
-                            <i class="bi bi-key me-1"></i>Ganti Password
+                            <i class="bi bi-key me-1"></i>
+                            Ganti Password
                         </a>
                     </li>
+
+                    <!-- Dark Mode -->
                     <li class="nav-item" sec:authorize="isAuthenticated()">
-                        <button id="darkModeToggle" class="nav-link btn btn-link" type="button"
-                                title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+                        <button id="darkModeToggle"
+                                class="nav-link btn btn-link"
+                                type="button"
+                                title="Toggle Dark Mode"
+                                aria-label="Toggle Dark Mode">
+
                             <i class="bi bi-moon-fill" id="darkModeIcon"></i>
+
                         </button>
                     </li>
+
+                    <!-- User Menu -->
                     <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
-                        <a class="nav-link dropdown-toggle" href="#" role="button"
-                           data-bs-toggle="dropdown" aria-expanded="false">
+
+                        <a class="nav-link dropdown-toggle"
+                           href="#"
+                           role="button"
+                           data-bs-toggle="dropdown"
+                           aria-expanded="false">
+
                             <i class="bi bi-person-circle me-1"></i>
                             <span th:text="${#authentication.name}">user</span>
+
                         </a>
+
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
-                                <form th:action="@{/logout}" method="post" class="d-inline">
+                                <form th:action="@{/logout}"
+                                      method="post"
+                                      class="d-inline">
+
                                     <button type="submit" class="dropdown-item">
-                                        <i class="bi bi-box-arrow-right me-1"></i>Keluar
+                                        <i class="bi bi-box-arrow-right me-1"></i>
+                                        Keluar
                                     </button>
+
                                 </form>
                             </li>
                         </ul>
+
                     </li>
+
                 </ul>
 
-                <!-- MOBILE MENU OVERLAY (hidden on desktop) -->
+                <!-- MOBILE MENU -->
                 <div class="d-md-none" sec:authorize="isAuthenticated()">
-                    <!-- User info label -->
+
+                    <!-- User Info -->
                     <div class="px-3 pt-3 pb-2 text-body-secondary fw-bold text-uppercase fs-6">
+
                         <i class="bi bi-person-circle me-1"></i>
                         <span th:text="${#authentication.name}">user</span>
+
                     </div>
 
-                    <!-- Flat navigation links -->
+                    <!-- Navigation Links -->
                     <ul class="navbar-nav px-2">
+
                         <li class="nav-item">
                             <a th:href="@{/ganti-password}" class="nav-link px-3">
-                                <i class="bi bi-key me-2"></i>Ganti Password
+                                <i class="bi bi-key me-2"></i>
+                                Ganti Password
                             </a>
                         </li>
+
                         <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                             <a th:href="@{/admin/dashboard}" class="nav-link px-3">
-                                <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                                <i class="bi bi-speedometer2 me-2"></i>
+                                Dashboard
                             </a>
                         </li>
+
                         <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                             <a th:href="@{/organisasi/tree}" class="nav-link px-3">
-                                <i class="bi bi-diagram-3 me-2"></i>Struktur Organisasi
+                                <i class="bi bi-diagram-3 me-2"></i>
+                                Struktur Organisasi
                             </a>
                         </li>
+
                         <li class="nav-item">
                             <a th:href="@{/surat-masuk}" class="nav-link px-3">
-                                <i class="bi bi-envelope me-2"></i>Surat Masuk
+                                <i class="bi bi-envelope me-2"></i>
+                                Surat Masuk
                             </a>
                         </li>
+
                         <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                             <a th:href="@{/admin/pengguna}" class="nav-link px-3">
-                                <i class="bi bi-people me-2"></i>Kelola Pengguna
+                                <i class="bi bi-people me-2"></i>
+                                Kelola Pengguna
                             </a>
                         </li>
+
                     </ul>
 
-                    <!-- Dark mode toggle & Logout row at the bottom -->
+                    <!-- Dark Mode & Logout -->
                     <div class="d-flex justify-content-between align-items-center px-3 mt-2 pt-3 pb-3 border-top">
-                        <button id="darkModeToggle" class="btn btn-link text-body p-0 text-decoration-none" type="button" aria-label="Toggle Dark Mode">
-                            <i class="bi bi-moon-fill fs-4" id="darkModeIcon"></i>
-                        </button>
-                        <form th:action="@{/logout}" method="post" class="m-0">
-                            <button type="submit" class="btn btn-sm btn-outline-danger px-3">
-                                <i class="bi bi-box-arrow-right me-1"></i>Logout
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-</header>
 
-    <!--
-      Brand-only alternative for app-sidebar (small logo area at top of sidebar).
-      See sidebar.html for the sidebar fragment.
-    -->
+                        <button id="darkModeToggle"
+                                class="btn btn-link text-body p-0 text-decoration-none"
+                                type="button"
+                                aria-label="Toggle Dark Mode">
+
+                            <i class="bi bi-moon-fill fs-4" id="darkModeIcon"></i>
+
+                        </button>
+
+                        <form th:action="@{/logout}" method="post" class="m-0">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger px-3">
+
+                                <i class="bi bi-box-arrow-right me-1"></i>
+                                Logout
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <style>
+
+            /* =========================================
+               STICKY HEADER
+            ========================================= */
+
+            .sitandi-header {
+                position: sticky !important;
+                top: 0 !important;
+                z-index: 1038 !important;
+
+                width: 100%;
+                flex-shrink: 0;
+
+                background-color: var(--bs-body-bg);
+
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+
+            }
+
+            /* Identitas aplikasi pada header */
+            .header-brand-title {
+                display: inline-block;
+
+                color: #32877b;
+
+                font-size: 17px !important;
+                font-weight: 700 !important;
+
+                letter-spacing: 0.1px;
+
+                transition: color 0.2s ease;
+            }
+
+            .header-brand-title:hover {
+                color: #246e65;
+            }
+
+            /* Dark mode */
+            [data-bs-theme="dark"] .header-brand-title,
+            .dark-mode .header-brand-title {
+                color: #79c6b5;
+            }
+
+            [data-bs-theme="dark"] .sitandi-header,
+            .dark-mode .sitandi-header {
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            }
+
+            /* Responsive */
+            @media (max-width: 576px) {
+
+                .header-brand-title {
+                    font-size: 14px !important;
+                }
+
+            }
+
+        </style>
+
+    </header>
+
+    <!-- Sidebar Brand Fragment -->
     <th:block th:fragment="sidebar-brand">
+
         <a th:href="@{/admin/dashboard}" class="brand-link">
-            <img th:src="@{/images/logo-tu.svg}" alt="Logo TU" class="brand-image me-2"
-                 style="height: 32px; width: 32px;">
-            <span class="brand-text fw-bold">SITANDI</span>
+            <span class="brand-text fw-bold">
+                Sistem Tata Naskah Dinas
+            </span>
         </a>
+
     </th:block>
+
+    <!-- Favicon SITANDI -->
+    <script th:inline="javascript">
+        (function () {
+
+            const faviconUrl = /*[[@{/images/logo-tu.svg}]]*/ '/images/logo-tu.svg';
+
+            let favicon = document.querySelector('link[rel~="icon"]');
+
+            if (!favicon) {
+                favicon = document.createElement('link');
+                favicon.rel = 'icon';
+                document.head.appendChild(favicon);
+            }
+
+            favicon.type = 'image/svg+xml';
+            favicon.href = faviconUrl;
+
+        })();
+    </script>
+
 </body>
 </html>
-
-

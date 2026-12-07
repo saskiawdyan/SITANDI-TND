@@ -1,3 +1,4 @@
+
 package com.sitandi.controller;
 
 import org.springframework.stereotype.Controller;
@@ -14,16 +15,21 @@ public class AdminController {
         return "admin/dashboard";
     }
 
-    /** Halaman kelola pengguna — data diambil via fetch JSON oleh JavaScript. */
+    /** Halaman kelola pengguna. */
     @GetMapping("/pengguna")
     public String pengguna() {
         return "admin/pengguna";
     }
 
-    /** Halaman activity log — data diambil via fetch JSON oleh JavaScript. */
+    /** Halaman tambah pengguna. */
+    @GetMapping("/tambah-pengguna")
+    public String tambahPengguna() {
+        return "admin/tambah-pengguna";
+    }
+
+    /** Halaman activity log. */
     @GetMapping("/activity-log")
     public String activityLog() {
         return "admin/activity-log";
     }
 }
-

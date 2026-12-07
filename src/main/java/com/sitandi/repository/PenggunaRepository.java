@@ -4,25 +4,40 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import com.sitandi.model.Pengguna;
 import com.sitandi.model.Role;
 
+@Repository
 public interface PenggunaRepository extends JpaRepository<Pengguna, Long> {
 
     Optional<Pengguna> findByUsername(String username);
 
-    Optional<Pengguna> findByEmail(String email);
-
     boolean existsByUsername(String username);
 
-    /** Akun yang menunggu persetujuan admin. */
-    List<Pengguna> findByAktifFalseOrderByIdDesc();
+    boolean existsByUsernameAndIdNot(String username, Long id);
+
+    Optional<Pengguna> findByEmail(String email);
+
+    List<Pengguna> findAllByOrderByNamaAsc();
 
     List<Pengguna> findAllByOrderByIdDesc();
 
-    /** Dipakai untuk mencegah admin aktif terakhir dinonaktifkan. */
+    List<Pengguna> findByAktifTrueOrderByNamaAsc();
+
+    List<Pengguna> findByAktifFalseOrderByNamaAsc();
+
+    List<Pengguna> findByAktifFalseOrderByIdDesc();
+
+    List<Pengguna> findByKodeInstansi(String kodeInstansi);
+
+    List<Pengguna> findByKodeInstansiAndAktifTrue(String kodeInstansi);
+
     long countByRoleAndAktifTrue(Role role);
 
-    List<Pengguna> findByNamaContainingIgnoreCaseOrUsernameContainingIgnoreCase(String nama, String username);
+    List<Pengguna> findByNamaContainingIgnoreCaseOrUsernameContainingIgnoreCase(
+            String nama,
+            String username
+    );
 }

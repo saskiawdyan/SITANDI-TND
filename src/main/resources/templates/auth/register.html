@@ -1,117 +1,515 @@
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Akun - SITANDI</title>
-
-    <!-- AdminLTE 4 CSS + Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css" />
+    <title>Daftar Akun - SITANDI-TND</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-tu.svg}">
 
     <th:block th:replace="~{common/context-path :: context-path}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
-</head>
-<body class="d-flex align-items-center justify-content-center min-vh-100 bg-body-tertiary" data-bs-theme="light">
 
-    <div class="card shadow-sm" style="width: 100%; max-width: 440px;">
-        <div class="card-body p-5">
-            <div class="text-center mb-4">
-                <img th:src="@{/images/logo-tu.svg}" alt="Logo TU" class="mb-3" style="height: 48px; width: 48px;">
-                <h1 class="fs-4 fw-bold mb-1">Daftar Akun SITANDI</h1>
-                <p class="text-body-secondary small mb-0">
-                    Akun baru harus disetujui admin TU sebelum bisa dipakai masuk.
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+
+    <script>
+        try {
+            const destination = sessionStorage.getItem('sitandiAuthDestination');
+
+            if (destination === 'register') {
+                document.documentElement.classList.add('auth-enter-register');
+            } else if (destination === 'login') {
+                document.documentElement.classList.add('auth-enter-login');
+            }
+
+            sessionStorage.removeItem('sitandiAuthDestination');
+        } catch (error) {
+            console.warn('Session storage tidak tersedia:', error);
+        }
+    </script>
+</head>
+
+<body class="sitandi-auth-page" data-auth-page="register">
+
+<div class="auth-layout">
+
+    <!-- PANEL FORM REGISTER -->
+    <main class="auth-form-panel">
+
+        <div class="auth-form-container">
+
+            <!-- Heading -->
+            <div class="form-heading">
+
+                <span class="form-eyebrow">
+                    BERGABUNG DENGAN SITANDI
+                </span>
+
+                <h1>Buat akun baru</h1>
+
+                <p>
+                    Daftarkan akun Anda untuk mulai menggunakan
+                    sistem SITANDI-TND.
                 </p>
+
             </div>
 
+
+            <!-- Pesan error -->
             <div id="pesanError"
-                 class="alert alert-danger d-none" role="alert"></div>
+                 class="alert alert-danger d-none small"
+                 role="alert">
+            </div>
 
-            <form id="formRegister" class="d-flex flex-column gap-3" novalidate>
-                <div>
-                    <label for="nama" class="form-label small fw-medium">Nama Lengkap</label>
-                    <input id="nama" name="nama" type="text" required autocomplete="name" maxlength="100" class="form-control">
+
+            <!-- Form register -->
+            <form id="formRegister"
+                  class="auth-form"
+                  novalidate>
+
+                <!-- Nama lengkap -->
+                <div class="form-group-custom">
+
+                    <label for="nama">
+                        Nama Lengkap
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <i class="bi bi-person"></i>
+
+                        <input
+                            id="nama"
+                            name="nama"
+                            type="text"
+                            placeholder="Masukkan nama lengkap"
+                            required
+                            autocomplete="name"
+                            maxlength="100">
+
+                    </div>
+
                 </div>
 
-                <div>
-                    <label for="username" class="form-label small fw-medium">Username</label>
-                    <input id="username" name="username" type="text" required autocomplete="username"
-                           minlength="4" maxlength="30" pattern="[a-zA-Z0-9._\-]+" class="form-control">
-                    <div class="form-text">4-30 karakter. Huruf, angka, titik, garis bawah, strip.</div>
+
+                <!-- Username -->
+                <div class="form-group-custom">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <i class="bi bi-at"></i>
+
+                        <input
+                            id="username"
+                            name="username"
+                            type="text"
+                            placeholder="Buat username"
+                            required
+                            autocomplete="username"
+                            minlength="4"
+                            maxlength="30"
+                            pattern="[a-zA-Z0-9._\-]+">
+
+                    </div>
+
+                    <small class="form-hint">
+                        4–30 karakter. Huruf, angka, titik,
+                        garis bawah, dan strip.
+                    </small>
+
                 </div>
 
-                <div>
-                    <label for="email" class="form-label small fw-medium">Email</label>
-                    <input id="email" name="email" type="email" required autocomplete="email" maxlength="100" class="form-control">
+
+                <!-- Email -->
+                <div class="form-group-custom">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            placeholder="Masukkan alamat email"
+                            required
+                            autocomplete="email"
+                            maxlength="100">
+
+                    </div>
+
                 </div>
 
-                <div>
-                    <label for="password" class="form-label small fw-medium">Password</label>
-                    <input id="password" name="password" type="password" required autocomplete="new-password"
-                           minlength="8" maxlength="72" class="form-control">
-                    <div class="form-text">Minimal 8 karakter.</div>
+
+                <!-- Password -->
+                <div class="form-group-custom">
+
+                    <label for="password">
+                        Kata Sandi
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            placeholder="Buat kata sandi"
+                            required
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="72">
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-password-target="password"
+                            aria-label="Tampilkan kata sandi">
+
+                            <i class="bi bi-eye"></i>
+
+                        </button>
+
+                    </div>
+
+                    <small class="form-hint">
+                        Gunakan minimal 8 karakter.
+                    </small>
+
                 </div>
 
-                <div>
-                    <label for="konfirmasiPassword" class="form-label small fw-medium">Ulangi Password</label>
-                    <input id="konfirmasiPassword" name="konfirmasiPassword" type="password" required
-                           autocomplete="new-password" minlength="8" maxlength="72" class="form-control">
+
+                <!-- Konfirmasi password -->
+                <div class="form-group-custom">
+
+                    <label for="konfirmasiPassword">
+                        Konfirmasi Kata Sandi
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <i class="bi bi-shield-lock"></i>
+
+                        <input
+                            id="konfirmasiPassword"
+                            name="konfirmasiPassword"
+                            type="password"
+                            placeholder="Ulangi kata sandi"
+                            required
+                            autocomplete="new-password"
+                            minlength="8"
+                            maxlength="72">
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-password-target="konfirmasiPassword"
+                            aria-label="Tampilkan konfirmasi kata sandi">
+
+                            <i class="bi bi-eye"></i>
+
+                        </button>
+
+                    </div>
+
                 </div>
 
-                <button id="tombolDaftar" type="submit" class="btn btn-primary w-100">
-                    <i class="bi bi-person-plus me-1"></i>Daftar
+
+                <!-- Informasi persetujuan -->
+                <div class="security-info">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    <span>
+                        Akun baru dapat digunakan setelah mendapatkan
+                        persetujuan administrator.
+                    </span>
+
+                </div>
+
+
+                <!-- Tombol daftar -->
+                <button id="tombolDaftar"
+                        type="submit"
+                        class="btn-auth-primary">
+
+                    Daftar Sekarang
+
                 </button>
+
             </form>
 
-            <p class="text-center text-body-secondary small mt-4 mb-0">
-                Sudah punya akun?
-                <a th:href="@{/login}" class="text-decoration-none fw-medium">Masuk di sini</a>
-            </p>
+
+            <!-- Navigasi login -->
+            <div class="auth-switch">
+
+                <span>Sudah memiliki akun?</span>
+
+                <a th:href="@{/login}">
+                    Masuk di sini
+                </a>
+
+            </div>
+
+
+            <!-- Footer form -->
+            <div class="auth-footer">
+                SITANDI-TND · Sistem Tata Naskah Dinas.
+            </div>
+
         </div>
-    </div>
 
-    <!-- Core JS -->
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3/dist/js/bootstrap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2/browser/overlayscrollbars.browser.es6.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
+    </main>
 
-    <script type="module">
-        const form = document.getElementById('formRegister');
-        const pesanError = document.getElementById('pesanError');
-        const tombol = document.getElementById('tombolDaftar');
 
-        function tampilkanError(teks) {
-            pesanError.textContent = teks;
-            pesanError.classList.remove('d-none');
-        }
+    <!-- PANEL BRANDING SITANDI -->
+    <section class="auth-brand">
 
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            pesanError.classList.add('d-none');
+        <!-- Background ilustrasi penuh -->
+        <div class="auth-illustration" aria-hidden="true">
 
-            const data = Object.fromEntries(new FormData(form).entries());
+            <img
+                th:src="@{/images/ilustrasiloginregist.png}"
+                alt=""
+                class="auth-sketch">
 
-            if (data.password !== data.konfirmasiPassword) {
-                tampilkanError('Konfirmasi password tidak cocok.');
+        </div>
+
+
+        <!-- Konten branding -->
+        <div class="brand-content">
+
+            <!-- Logo dan identitas -->
+            <div class="brand-header">
+
+                <div class="brand-logo">
+
+                    <img
+                        th:src="@{/images/logo-tu.svg}"
+                        alt="Logo SITANDI">
+
+                </div>
+
+                <div class="brand-identity">
+
+                    <h2>SITANDI-TND</h2>
+
+                    <p>SISTEM TATA NASKAH DINAS</p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Label aplikasi -->
+            <div class="brand-label">
+
+                <span></span>
+
+                SISTEM INFORMASI TATA USAHA
+
+            </div>
+
+
+            <!-- Headline dan deskripsi -->
+            <div class="brand-description">
+
+                <h1>
+                    Administrasi Naskah Dinas
+                    <span>Lebih Terstruktur.</span>
+                </h1>
+
+                <p>
+                    Kelola informasi organisasi dan administrasi
+                    naskah dinas melalui sistem yang terintegrasi
+                    untuk mendukung pengelolaan yang tertib dan
+                    terorganisasi.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- Footer branding -->
+        <div class="brand-footer">
+
+            <i class="bi bi-shield-check"></i>
+
+            <span>
+                Akses terkendali. Administrasi terorganisasi.
+            </span>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- Toggle password -->
+<script>
+    document.querySelectorAll('.password-toggle').forEach(button => {
+
+        button.addEventListener('click', function () {
+
+            const targetId = this.dataset.passwordTarget;
+            const input = document.getElementById(targetId);
+            const icon = this.querySelector('i');
+
+            if (!input || !icon) {
                 return;
             }
 
-            tombol.disabled = true;
-            try {
-                const { authRequest } = await import(window.APP_CONTEXT_PATH + 'js/api.js');
-                await authRequest('/register', {
-                    method: 'POST',
-                    body: JSON.stringify(data)
-                });
+            const isPassword = input.type === 'password';
 
-                window.location.href = window.APP_CONTEXT_PATH + 'login?daftar';
-            } catch (error) {
-                tampilkanError(error.message || 'Pendaftaran gagal, coba lagi.');
-                tombol.disabled = false;
-            }
+            input.type = isPassword ? 'text' : 'password';
+
+            icon.classList.toggle('bi-eye', !isPassword);
+            icon.classList.toggle('bi-eye-slash', isPassword);
+
+            this.setAttribute(
+                'aria-label',
+                isPassword
+                    ? 'Sembunyikan kata sandi'
+                    : 'Tampilkan kata sandi'
+            );
+
         });
-    </script>
+
+    });
+</script>
+
+
+<!-- Proses pendaftaran -->
+<script type="module">
+
+    const form = document.getElementById('formRegister');
+    const pesanError = document.getElementById('pesanError');
+    const tombol = document.getElementById('tombolDaftar');
+
+    function tampilkanError(teks) {
+        pesanError.textContent = teks;
+        pesanError.classList.remove('d-none');
+    }
+
+    form.addEventListener('submit', async (event) => {
+
+        event.preventDefault();
+
+        pesanError.classList.add('d-none');
+
+        // Validasi input
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        // Ambil data form
+        const data = Object.fromEntries(
+            new FormData(form).entries()
+        );
+
+        // Validasi konfirmasi password
+        if (data.password !== data.konfirmasiPassword) {
+
+            tampilkanError(
+                'Konfirmasi password tidak cocok.'
+            );
+
+            return;
+        }
+
+        tombol.disabled = true;
+        tombol.textContent = 'Memproses pendaftaran...';
+
+        try {
+
+            const { authRequest } = await import(
+                window.APP_CONTEXT_PATH + 'js/api.js'
+            );
+
+            await authRequest('/register', {
+                method: 'POST',
+                body: JSON.stringify(data)
+            });
+
+            // Pendaftaran berhasil
+            window.location.href =
+                window.APP_CONTEXT_PATH + 'login?daftar';
+
+        } catch (error) {
+
+            tampilkanError(
+                error.message || 'Pendaftaran gagal, coba lagi.'
+            );
+
+            tombol.disabled = false;
+            tombol.textContent = 'Daftar Sekarang';
+
+        }
+
+    });
+
+</script>
+
+
+<!-- Animasi perpindahan login dan register -->
+<script>
+    document.querySelectorAll('.auth-switch a').forEach(link => {
+
+        link.addEventListener('click', function (event) {
+
+            if (
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.metaKey
+            ) {
+                return;
+            }
+
+            event.preventDefault();
+
+            try {
+                sessionStorage.setItem(
+                    'sitandiAuthDestination',
+                    'login'
+                );
+            } catch (error) {
+                console.warn('Session storage tidak tersedia:', error);
+            }
+
+            document.body.classList.add('auth-leave-login');
+
+            const duration = window.matchMedia(
+                '(prefers-reduced-motion: reduce)'
+            ).matches ? 0 : 600;
+
+            setTimeout(() => {
+                window.location.href = link.href;
+            }, duration);
+
+        });
+
+    });
+</script>
+
 </body>
 </html>
-

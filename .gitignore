@@ -47,3 +47,8 @@ scratch/
 # Claude Files
 .claude/
 CLAUDE.md
+# File lokal dan debugging
+*.log
+sitandi-log.txt
+tnde-debug.txt
+TestTnde.java

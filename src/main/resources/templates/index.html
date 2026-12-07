@@ -1,101 +1,558 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SITANDI — Sistem Tata Naskah Dinas</title>
 
-    <!-- AdminLTE 4 CSS + Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css" />
+    <title>SITANDI | Sistem Tata Naskah Dinas</title>
 
+    <!-- Bootstrap Icons -->
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css"
+    >
+
+    <!-- Context Path -->
     <th:block th:replace="~{common/context-path :: context-path}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/styles.css}">
 
-    <style>
-        .hero-section {
-            min-height: calc(100vh - 3.5rem - 3.5rem);
-            display: flex;
-            align-items: center;
-        }
-    </style>
+    <!-- Landing Page CSS -->
+    <link rel="stylesheet" th:href="@{/css/landing.css}">
+
 </head>
-<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 
-    <!-- Custom landing page header (extends AdminLTE look) -->
-    <header class="app-header navbar navbar-expand-md">
-        <div class="container-fluid">
-            <a th:href="@{/admin/dashboard}" class="navbar-brand text-nowrap">
-                <img th:src="@{/images/logo-tu.svg}" alt="Logo TU" class="d-inline-flex me-2"
-                     style="height: 32px; width: 32px;">
-                <span class="fw-bold fs-6 lh-1">
-                    SITANDI <span class="text-success">TND</span>
-                </span>
+<body class="sitandi-landing">
+
+    <!-- =====================================
+         HEADER / NAVBAR
+    ====================================== -->
+
+    <header class="landing-header">
+
+        <div class="sitandi-container landing-header-inner">
+
+            <!-- BRAND -->
+            <a th:href="@{/}" class="landing-brand">
+
+                <img
+                    th:src="@{/images/logo-tu.svg}"
+                    alt="Logo SITANDI"
+                >
+
+                <div>
+                    <span class="brand-name">
+                        SITANDI
+                        <span style="color: #079B8B;">TND</span>
+                    </span>
+
+                    <span class="brand-description">
+                        Sistem Tata Naskah Dinas
+                    </span>
+                </div>
+
             </a>
 
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a th:href="@{/login}" class="nav-link">
-                            <i class="bi bi-info-circle me-1"></i>Tentang Aplikasi
-                        </a>
-                    </li>
-                </ul>
-            </div>
+            <!-- NAVIGASI UTAMA -->
+            <nav class="landing-nav" aria-label="Navigasi utama">
 
-            <div class="d-flex align-items-center gap-2">
-                <a th:href="@{/login}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-box-arrow-in-right me-1"></i>Masuk Akun
+                <a href="#beranda" class="active">
+                    Beranda
                 </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-            </div>
+
+                <a href="#layanan">
+                    Layanan
+                </a>
+
+                <a href="#tentang">
+                    Tentang
+                </a>
+
+            </nav>
+
+            <!-- TOMBOL LOGIN -->
+            <a th:href="@{/login}" class="btn-landing-primary">
+
+                <i class="bi bi-box-arrow-in-right"></i>
+                Masuk Akun
+
+            </a>
+
         </div>
+
     </header>
 
-    <!-- Hero Section -->
-    <main class="app-main hero-section">
-        <div class="container-fluid">
-            <div class="row justify-content-center">
-                <div class="col-12 col-md-8 col-lg-6 text-center py-5">
-                    <span class="badge bg-success-subtle text-success-emphasis text-uppercase small mb-3">
-                        Layanan Internal Tata Usaha
+
+    <!-- =====================================
+         MAIN CONTENT
+    ====================================== -->
+
+    <main id="main-content">
+
+
+        <!-- =====================================
+             HERO SECTION
+        ====================================== -->
+
+        <section class="hero-section" id="beranda">
+
+            <div class="sitandi-container hero-grid">
+
+                <!-- KONTEN HERO -->
+                <div class="hero-content">
+
+                    <span class="hero-label">
+                        SISTEM INFORMASI TATA USAHA
                     </span>
-                    <h1 class="display-5 fw-bold mb-3">Tata Naskah Dinas</h1>
-                    <p class="lead text-body-secondary mb-4">
-                        Sistem pengelolaan naskah dinas dan struktur organisasi secara terintegrasi.
+
+                    <h1 class="hero-title">
+                        Tata Naskah Dinas
+                        <span>Lebih Terstruktur.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        SITANDI merupakan sistem informasi yang mendukung
+                        pengelolaan tata naskah dinas dan informasi organisasi
+                        secara terstruktur, terintegrasi, dan mudah diakses.
                     </p>
-                    <div class="d-flex justify-content-center gap-3">
-                        <a th:href="@{/login}" class="btn btn-dark btn-lg">
-                            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk ke Aplikasi
+
+                    <div class="hero-actions">
+
+                        <a th:href="@{/login}" class="btn-landing-primary">
+                            Masuk ke Aplikasi
+                            <i class="bi bi-arrow-right"></i>
                         </a>
+
+                        <a href="#layanan" class="btn-landing-outline">
+                            Jelajahi Layanan
+                        </a>
+
                     </div>
+
                 </div>
+
+
+                <!-- ILUSTRASI HERO -->
+                <div class="hero-visual">
+
+                    <img
+                        th:src="@{/images/hero-laptop-document.png}"
+                        alt="Ilustrasi sistem tata naskah dinas digital"
+                        class="hero-illustration"
+                    >
+
+                </div>
+
             </div>
-        </div>
+
+        </section>
+
+
+        <!-- =====================================
+             LAYANAN SITANDI
+        ====================================== -->
+
+        <section class="feature-section" id="layanan">
+
+            <div class="sitandi-container">
+
+                <!-- JUDUL LAYANAN -->
+                <div class="feature-heading">
+
+                    <h2>Layanan SITANDI</h2>
+
+                    <p>
+                        Berbagai fitur untuk pengelolaan administrasi
+                        naskah dinas.
+                    </p>
+
+                </div>
+
+
+                <!-- CARD LAYANAN -->
+                <div class="feature-grid">
+
+
+                    <!-- SURAT MASUK -->
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+
+                        <h3>Surat Masuk</h3>
+
+                        <p>
+                            Penerimaan dan pengelolaan surat masuk.
+                        </p>
+
+                    </article>
+
+
+                    <!-- SURAT KELUAR -->
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-send"></i>
+                        </div>
+
+                        <h3>Surat Keluar</h3>
+
+                        <p>
+                            Pembuatan dan pengiriman surat dinas.
+                        </p>
+
+                    </article>
+
+
+                    <!-- STRUKTUR ORGANISASI -->
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-diagram-3"></i>
+                        </div>
+
+                        <h3>Struktur Organisasi</h3>
+
+                        <p>
+                            Informasi SOTK dan unit kerja.
+                        </p>
+
+                    </article>
+
+
+                    <!-- MANAJEMEN PENGGUNA -->
+                    <article class="feature-card">
+
+                        <div class="feature-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <h3>Manajemen Pengguna</h3>
+
+                        <p>
+                            Pengelolaan hak akses dan peran pengguna.
+                        </p>
+
+                    </article>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             TENTANG SITANDI
+        ====================================== -->
+
+        <section class="about-section" id="tentang">
+
+            <div class="sitandi-container about-grid">
+
+
+                <!-- ILUSTRASI DOKUMEN -->
+                <div class="about-visual">
+
+                    <img
+                        th:src="@{/images/about-document.png}"
+                        alt="Ilustrasi pengelolaan dokumen digital SITANDI"
+                    >
+
+                </div>
+
+
+                <!-- INFORMASI SITANDI -->
+                <div class="about-content">
+
+                    <span class="section-label">
+                        TENTANG APLIKASI
+                    </span>
+
+                    <h2>Mengenal SITANDI</h2>
+
+                    <p>
+                        SITANDI (Sistem Tata Naskah Dinas) merupakan aplikasi
+                        berbasis web yang dikembangkan untuk mendukung
+                        pengelolaan administrasi tata usaha dan informasi
+                        organisasi secara digital. Melalui SITANDI, pengguna
+                        dapat mengakses berbagai informasi dan fitur
+                        administrasi sesuai dengan hak akses yang dimiliki.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             CTA SECTION
+        ====================================== -->
+
+        <section class="landing-cta">
+
+            <div class="sitandi-container">
+
+                <div class="landing-cta-inner">
+
+                    <h2>
+                        Mulai Kelola Tata Naskah Dinas
+                        <br>
+                        dengan SITANDI
+                    </h2>
+
+                    <a th:href="@{/login}" class="btn-landing-cta">
+
+                        <i class="bi bi-box-arrow-in-right"></i>
+
+                        Masuk ke Aplikasi
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
     </main>
 
-    <!-- Footer -->
-    <footer class="app-footer">
-        <div class="d-flex flex-wrap justify-content-between align-items-center small">
-            <span>&copy; 2026 SITANDI. Sistem Tata Naskah Dinas.</span>
-            <span class="d-flex gap-3">
-                <a href="#" class="text-body-tertiary text-decoration-none">Bantuan</a>
-                <a href="#" class="text-body-tertiary text-decoration-none">Syarat &amp; Ketentuan</a>
-            </span>
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer class="landing-footer" id="footer">
+
+        <div class="sitandi-container">
+
+
+            <!-- FOOTER BAGIAN ATAS -->
+            <div class="landing-footer-top">
+
+
+                <!-- LOGO FOOTER -->
+                <a th:href="@{/}" class="landing-brand footer-brand">
+
+                    <img
+                        th:src="@{/images/logo-tu.svg}"
+                        alt="Logo SITANDI"
+                    >
+
+                    <div>
+
+                        <span class="brand-name">
+                            SITANDI
+                        </span>
+
+                        <span class="brand-description">
+                            Sistem Tata Naskah Dinas
+                        </span>
+
+                    </div>
+
+                </a>
+
+
+                <!-- NAVIGASI FOOTER -->
+                <nav class="footer-nav" aria-label="Navigasi footer">
+
+                    <a href="#beranda">
+                        Beranda
+                    </a>
+
+                    <a href="#layanan">
+                        Layanan
+                    </a>
+
+                    <a href="#tentang">
+                        Tentang
+                    </a>
+
+                </nav>
+
+
+            </div>
+
+
+            <!-- GARIS PEMBATAS -->
+            <div class="footer-divider"></div>
+
+
+            <!-- COPYRIGHT -->
+            <div class="landing-footer-bottom">
+
+                <p>
+                    &copy; 2026 SITANDI.
+                    Pemerintah Provinsi Jawa Timur.
+                </p>
+
+                
+
+            </div>
+
+
         </div>
+
     </footer>
 
-    <!-- Core JS -->
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3/dist/js/bootstrap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/overlayscrollbars@2/browser/overlayscrollbars.browser.es6.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
 
-    <script th:src="@{/js/main.js}" type="module"></script>
+    <!-- =====================================
+         JAVASCRIPT NAVIGASI
+    ====================================== -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const navLinks = document.querySelectorAll(
+                ".landing-nav a[href^='#']"
+            );
+
+            const sections = document.querySelectorAll(
+                "#beranda, #layanan, #tentang"
+            );
+
+            const header = document.querySelector(".landing-header");
+
+
+            // MENGATUR MENU AKTIF
+            function setActiveLink(sectionId) {
+
+                navLinks.forEach(link => {
+
+                    const isActive =
+                        link.getAttribute("href") === "#" + sectionId;
+
+                    link.classList.toggle("active", isActive);
+
+                    if (isActive) {
+                        link.setAttribute("aria-current", "page");
+                    } else {
+                        link.removeAttribute("aria-current");
+                    }
+
+                });
+
+            }
+
+
+            // KLIK NAVIGASI
+            navLinks.forEach(link => {
+
+                link.addEventListener("click", function (event) {
+
+                    const targetId = this.getAttribute("href");
+
+                    const targetSection =
+                        document.querySelector(targetId);
+
+                    if (!targetSection) return;
+
+                    event.preventDefault();
+
+                    setActiveLink(targetSection.id);
+
+                    const headerHeight =
+                        header ? header.offsetHeight : 0;
+
+                    const targetPosition =
+                        targetSection.getBoundingClientRect().top +
+                        window.scrollY -
+                        headerHeight;
+
+                    // ANIMASI SCROLL
+                    window.scrollTo({
+
+                        top: targetPosition,
+
+                        behavior: "smooth"
+
+                    });
+
+                    // MEMPERBARUI URL
+                    history.replaceState(null, "", targetId);
+
+                });
+
+            });
+
+
+            // ACTIVE NAVIGATION MENGIKUTI SCROLL
+            let ticking = false;
+
+            function updateActiveNavigation() {
+
+                if (ticking) return;
+
+                ticking = true;
+
+                requestAnimationFrame(function () {
+
+                    const headerHeight =
+                        header ? header.offsetHeight : 0;
+
+                    const activationPosition =
+                        window.scrollY + headerHeight + 100;
+
+                    let currentSection = sections[0].id;
+
+                    sections.forEach(section => {
+
+                        if (section.offsetTop <= activationPosition) {
+
+                            currentSection = section.id;
+
+                        }
+
+                    });
+
+                    setActiveLink(currentSection);
+
+                    ticking = false;
+
+                });
+
+            }
+
+
+            // EVENT SCROLL
+            window.addEventListener(
+                "scroll",
+                updateActiveNavigation,
+                { passive: true }
+            );
+
+
+            // EVENT RESIZE
+            window.addEventListener(
+                "resize",
+                updateActiveNavigation
+            );
+
+
+            // EVENT HASH
+            window.addEventListener(
+                "hashchange",
+                updateActiveNavigation
+            );
+
+
+            // CEK MENU SAAT HALAMAN DIBUKA
+            updateActiveNavigation();
+
+
+        });
+
+    </script>
+
+
 </body>
+
 </html>
-
-
-

@@ -3,7 +3,6 @@ package com.sitandi.controller.api;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,6 +21,7 @@ import com.sitandi.dto.OrganisasiPersonalRequestDto;
 import com.sitandi.dto.OrganisasiSearchResultDto;
 import com.sitandi.dto.OrganisasiSotkNodeDto;
 import com.sitandi.dto.OrganisasiTreeNodeDto;
+import com.sitandi.service.ActivityLogService;
 import com.sitandi.service.ExportService;
 import com.sitandi.service.OrganisasiService;
 
@@ -34,6 +34,8 @@ import lombok.RequiredArgsConstructor;
 public class OrganisasiApiController {
 
     private final OrganisasiService organisasiService;
+    private final ExportService exportService;
+    private final ActivityLogService activityLogService;
 
     // =========================================================
     // TREE ORGANISASI LOKAL
@@ -41,9 +43,7 @@ public class OrganisasiApiController {
 
     @GetMapping("/tree")
     public ResponseEntity<List<OrganisasiTreeNodeDto>> getTree() {
-
-        return ResponseEntity.ok(
-                organisasiService.getTree());
+        return ResponseEntity.ok(organisasiService.getTree());
     }
 
     // =========================================================
@@ -52,9 +52,7 @@ public class OrganisasiApiController {
 
     @GetMapping("/sotk-tree")
     public ResponseEntity<List<OrganisasiSotkNodeDto>> getSotkTree() {
-
-        return ResponseEntity.ok(
-                organisasiService.getSotkTree());
+        return ResponseEntity.ok(organisasiService.getSotkTree());
     }
 
     // =========================================================
@@ -83,8 +81,7 @@ public class OrganisasiApiController {
     public ResponseEntity<List<OrganisasiPersonalDto>> getPersonal(
             @PathVariable Long id) {
 
-        return ResponseEntity.ok(
-                organisasiService.getPersonal(id));
+        return ResponseEntity.ok(organisasiService.getPersonal(id));
     }
 
     // =========================================================
@@ -112,58 +109,125 @@ public class OrganisasiApiController {
 
     @PostMapping("/bidang/{id}/personal")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> createPersonal(@PathVariable Long id, @Valid @RequestBody OrganisasiPersonalRequestDto requestDto) {
+    public ResponseEntity<?> createPersonal(
+            @PathVariable Long id,
+            @Valid @RequestBody OrganisasiPersonalRequestDto requestDto) {
+
         try {
-            OrganisasiPersonalDto result = organisasiService.createPersonal(id, requestDto);
-            catat("CRUD_PERSONAL", "Tambah personal: " + result.getNama());
+            OrganisasiPersonalDto result =
+                    organisasiService.createPersonal(id, requestDto);
+
+            activityLogService.log(
+                    null,
+                    "CRUD_PERSONAL",
+                    "Tambah personal: " + result.getNama()
+            );
+
             return ResponseEntity.ok(result);
+
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    // =========================================================
+    // UPDATE PERSONAL
+    // =========================================================
 
     @PutMapping("/personal/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<?> updatePersonal(@PathVariable Long id, @Valid @RequestBody OrganisasiPersonalRequestDto requestDto) {
+    public ResponseEntity<?> updatePersonal(
+            @PathVariable Long id,
+            @Valid @RequestBody OrganisasiPersonalRequestDto requestDto) {
+
         try {
-            OrganisasiPersonalDto result = organisasiService.updatePersonal(id, requestDto);
-            catat("CRUD_PERSONAL", "Ubah personal id=" + id + ": " + result.getNama());
+            OrganisasiPersonalDto result =
+                    organisasiService.updatePersonal(id, requestDto);
+
+            activityLogService.log(
+                    null,
+                    "CRUD_PERSONAL",
+                    "Ubah personal id=" + id + ": " + result.getNama()
+            );
+
             return ResponseEntity.ok(result);
+
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
+    // =========================================================
+    // DELETE PERSONAL
+    // =========================================================
+
     @DeleteMapping("/personal/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+       @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deletePersonal(
             @PathVariable Long id) {
 
         organisasiService.deletePersonal(id);
-        catat("CRUD_PERSONAL", "Hapus personal id=" + id);
+
+        activityLogService.log(
+                null,
+                "CRUD_PERSONAL",
+                "Hapus personal id=" + id
+        );
 
         return ResponseEntity.noContent().build();
     }
 
+    // =========================================================
+    // EXPORT EXCEL
+    // =========================================================
+
     @GetMapping("/export/excel")
-    public ResponseEntity<byte[]> exportExcel(@org.springframework.web.bind.annotation.RequestParam Long bidangId) {
-        byte[] excel = exportService.personalKeExcel(organisasiService.getPersonal(bidangId));
+    public ResponseEntity<byte[]> exportExcel(
+            @RequestParam Long bidangId) {
+
+        byte[] excel = exportService.personalKeExcel(
+                organisasiService.getPersonal(bidangId));
+
         return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=\"struktur-organisasi.xlsx\"")
-                .contentType(org.springframework.http.MediaType.parseMediaType(
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .header(
+                        "Content-Disposition",
+                        "attachment; filename=\"struktur-organisasi.xlsx\""
+                )
+                .contentType(
+                        org.springframework.http.MediaType.parseMediaType(
+                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                        )
+                )
                 .body(excel);
     }
 
+    // =========================================================
+    // EXPORT PDF
+    // =========================================================
+
     @GetMapping("/export/pdf")
-    public ResponseEntity<byte[]> exportPdf(@org.springframework.web.bind.annotation.RequestParam Long bidangId) {
-        byte[] pdf = exportService.personalKePdf(organisasiService.getPersonal(bidangId),
-                "Daftar Personal Struktur Organisasi");
+    public ResponseEntity<byte[]> exportPdf(
+            @RequestParam Long bidangId) {
+
+        byte[] pdf = exportService.personalKePdf(
+                organisasiService.getPersonal(bidangId),
+                "Daftar Personal Struktur Organisasi"
+        );
+
         return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=\"struktur-organisasi.pdf\"")
-                .contentType(org.springframework.http.MediaType.APPLICATION_PDF)
+                .header(
+                        "Content-Disposition",
+                        "attachment; filename=\"struktur-organisasi.pdf\""
+                )
+                .contentType(
+                        org.springframework.http.MediaType.APPLICATION_PDF
+                )
                 .body(pdf);
     }
+
+    // =========================================================
+    // SEARCH ORGANISASI
+    // =========================================================
 
     @GetMapping("/search")
     public ResponseEntity<List<OrganisasiSearchResultDto>> search(

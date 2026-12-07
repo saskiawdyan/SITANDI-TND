@@ -1,61 +1,165 @@
-# Sistem Tata Naskah Dinas (SITANDI)
+# SITANDI-TND
 
-SITANDI adalah aplikasi berbasis web yang digunakan untuk mengelola tata naskah dinas, manajemen struktur organisasi instansi, serta integrasi surat menyurat elektronik secara terpusat. Aplikasi ini dikembangkan menggunakan Spring Boot dan memiliki antarmuka (UI) berbasis AdminLTE 4.
+## Sistem Tata Naskah Dinas
+
+SITANDI-TND merupakan aplikasi berbasis web yang dikembangkan untuk mendukung penyajian informasi struktur organisasi instansi, pengelolaan pengguna, pemantauan penggunaan TNDE, serta pencatatan aktivitas pengguna. Aplikasi ini dibangun menggunakan Spring Boot dengan antarmuka berbasis AdminLTE 4.
 
 ## Fitur Utama
-- **Autentikasi Terintegrasi**: Login terintegrasi dengan layanan TNDE eksternal (serta memiliki sistem fallback user lokal).
-- **Struktur Organisasi (Tree Filter Search)**: Visualisasi dan pengelolaan hierarki wilayah, OPD, bidang, serta personil. Dilengkapi dengan fitur **Global Search** berbasis *tree filter* yang sangat responsif.
-- **Kelola Pengguna**: Aktivasi akun pengguna oleh admin.
-- **Surat Masuk**: Integrasi API Entry Point ke inbox TNDE.
-- **API Entry Point Arsitektur**: Komunikasi terpusat melalui `/api/v1/*` sebagai pintu masuk frontend menuju backend.
-- **Dark Mode**: Dukungan mode gelap/terang bawaan AdminLTE 4.
 
-## Prasyarat Lingkungan
-- Java 21 (JDK 21)
+### 1. Login dan Hak Akses
+
+- Menyediakan halaman login untuk pengguna masuk ke aplikasi SITANDI.
+- Menerapkan pembagian hak akses berdasarkan role ADMIN dan USER.
+- Mengarahkan pengguna ke dashboard setelah berhasil login.
+
+### 2. Dashboard
+
+- Menyesuaikan tampilan dashboard berdasarkan hak akses pengguna.
+- Menampilkan kartu Total Instansi/OPD dan Total Pengguna khusus untuk ADMIN.
+- Menyembunyikan kedua kartu tersebut dari pengguna dengan role USER.
+
+### 3. Struktur Organisasi
+
+- Menampilkan hierarki struktur organisasi dalam bentuk *tree view*.
+- Menyajikan informasi wilayah, OPD, bidang, dan personel.
+- Menyediakan pencarian dan penyaringan data struktur organisasi.
+
+### 4. Kelola Pengguna
+
+- Menampilkan daftar pengguna beserta nama, username, email, role, dan status akun.
+- Menambahkan pengguna baru dengan status Aktif secara langsung.
+- Menyediakan tindakan untuk menonaktifkan dan menghapus pengguna.
+- Menyediakan fitur ekspor daftar pengguna ke format Excel dan PDF.
+
+### 5. Penggunaan TNDE
+
+Menyediakan fitur CRUD (*Create, Read, Update, Delete*) untuk mengelola data penggunaan TNDE setiap OPD.
+
+- **Tambah Data:** memasukkan data penggunaan TNDE untuk OPD.
+- **Lihat Data:** menampilkan jumlah surat masuk, surat keluar, disposisi, total penggunaan, periode, dan tanggal data.
+- **Edit Data:** memperbarui data penggunaan TNDE untuk periode pelaporan terbaru.
+- **Hapus Data:** menghapus data penggunaan TNDE.
+- **Pencarian:** mencari data berdasarkan nama OPD.
+
+Setiap OPD memiliki satu data penggunaan yang diperbarui sesuai periode pelaporan.
+
+### 6. Activity Log
+
+- Mencatat aktivitas pengguna di dalam aplikasi.
+- Menampilkan riwayat login berhasil dan login gagal.
+- Menampilkan waktu aktivitas, nama pengguna, jenis aksi, deskripsi aktivitas, dan alamat IP.
+- Menyediakan filter berdasarkan rentang tanggal dan jenis aktivitas.
+- Menyediakan fitur reset filter untuk menampilkan kembali seluruh riwayat aktivitas.
+
+### 7. Ganti Password
+
+- Menyediakan fitur untuk mengganti password akun pengguna.
+- Meminta pengguna memasukkan password lama sebelum mengganti password.
+- Menyediakan kolom password baru dan konfirmasi password baru.
+- Menerapkan ketentuan minimal 8 karakter untuk password baru.
+
+### 8. Antarmuka Aplikasi
+
+- Menggunakan AdminLTE 4 sebagai dasar tampilan aplikasi.
+- Menyediakan pilihan mode terang dan gelap.
+- Menyesuaikan tampilan aplikasi untuk berbagai ukuran layar.
+- Menyediakan navigasi sidebar untuk mengakses berbagai menu aplikasi.
+
+## Teknologi yang Digunakan
+
+- Java 21
+- Spring Boot
 - Apache Maven
 - MySQL 8.x
+- AdminLTE 4
+- HTML
+- CSS
+- JavaScript
 
-## Cara Konfigurasi & Menjalankan (Development)
+## Prasyarat Lingkungan
 
-1. Clone repositori ini.
-2. Buat database MySQL baru, sesuaikan konfigurasinya pada properti (contoh file `application-local.properties`).
+Sebelum menjalankan aplikasi, pastikan perangkat telah memiliki:
 
-### ⚡ Cara Tercepat (Rekomendasi)
+- Java Development Kit (JDK) 21.
+- Apache Maven.
+- MySQL 8.x atau XAMPP.
 
-Gunakan script helper yang sudah disediakan. Script ini otomatis men-generate `JWT_SECRET` acak dan langsung menjalankan aplikasi:
+## Konfigurasi dan Menjalankan Aplikasi (Development)
 
-```powershell
-.\run-dev.ps1
+### 1. Clone Repository
+
+```bash
+git clone <URL_REPOSITORI>
 ```
 
-> **Catatan:** `JWT_SECRET` di-generate ulang setiap kali script dijalankan. Ini aman untuk development karena token JWT hanya perlu valid selama sesi berjalan.
+Setelah proses clone selesai, buka folder repository hasil clone di Visual Studio Code.
 
-### Cara Manual
+### 2. Konfigurasi Database
 
-Jika ingin mengatur `JWT_SECRET` sendiri (misalnya agar token tetap valid antar-restart):
+Database dapat dibuat dan diimpor menggunakan phpMyAdmin melalui XAMPP.
 
-3. Set environment variable `JWT_SECRET` dengan string acak (minimal 32 karakter) untuk keamanan token JWT.
-   
-   **Contoh di PowerShell (Windows):**
-   ```powershell
-   $env:JWT_SECRET = "rahasia-super-panjang-untuk-sitandi-dev-minimal-32-karakter"
-   ```
-4. Jalankan aplikasi menggunakan Maven:
-   ```bash
-   mvn spring-boot:run
-   ```
+**Langkah 1: Jalankan XAMPP**
 
-### Akses Aplikasi
+- Buka aplikasi XAMPP Control Panel.
+- Klik tombol **Start** pada bagian Apache.
+- Klik tombol **Start** pada bagian MySQL.
+- Pastikan keduanya berjalan.
 
-5. Buka browser di: http://localhost:8080/
+**Langkah 2: Buka phpMyAdmin**
 
-## Cara Build untuk Production (WAR)
+- Buka browser.
+- Akses alamat berikut:
 
-Aplikasi ini dikonfigurasi untuk dibuild sebagai file WAR agar bisa di-deploy ke _standalone servlet container_ (misal: Apache Tomcat).
+```text
+http://localhost/phpmyadmin
+```
 
-1. Jalankan build:
-   ```bash
-   mvn clean package -DskipTests
-   ```
-2. File WAR akan ter-generate di folder target/sitandi.war.
-3. Deploy file WAR tersebut ke dalam folder webapps di Tomcat Anda. Perhatikan bahwa nama file akan menentukan _context-path_ URL aplikasi Anda (disarankan mengubah namanya menjadi sitandi.war agar URL menjadi /sitandi/).
+**Langkah 3: Buat Database**
+
+- Pada halaman phpMyAdmin, pilih menu **New** atau **Baru**.
+- Masukkan nama database:
+
+```text
+sitandi
+```
+
+- Pilih collation `utf8mb4_unicode_ci` jika tersedia.
+- Klik **Create** atau **Buat**.
+
+**Langkah 4: Impor File SQL**
+
+- Pilih database `sitandi` yang sudah dibuat pada panel sebelah kiri.
+- Buka tab **Import** atau **Impor**.
+- Klik **Choose File** atau **Pilih File**.
+- Pilih file database berekstensi `.sql` yang disediakan dalam repository.
+- Pastikan format file yang dipilih adalah SQL.
+- Klik **Import** atau **Kirim** untuk memulai proses impor.
+- Tunggu hingga muncul pemberitahuan bahwa proses impor berhasil.
+
+**Langkah 5: Periksa Hasil Impor**
+
+Pastikan tabel-tabel database telah muncul pada panel sebelah kiri setelah proses impor selesai.
+
+Database `sitandi` sekarang siap digunakan oleh aplikasi.
+
+### 3. Konfigurasi Environment Variable
+
+Siapkan environment variable yang diperlukan, seperti:
+
+- `JWT_SECRET`
+- `MAILTRAP_API_TOKEN`
+
+Pastikan nilai konfigurasi telah disesuaikan dengan lingkungan pengembangan yang digunakan.
+
+### 4. Menjalankan Aplikasi
+
+Buka terminal pada direktori proyek, kemudian jalankan perintah berikut:
+mvn spring-boot:run "-Dmaven.test.skip=true"
+
+
+Perintah tersebut menjalankan aplikasi Spring Boot dengan melewati proses pengujian (*tests*).
+
+### 5. Akses Aplikasi
+
+Buka browser dan akses alamat berikut:
+http://localhost:8080/

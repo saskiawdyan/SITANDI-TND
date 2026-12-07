@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Struktur Organisasi - SITANDI</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-tu.svg}">
 
     <!-- AdminLTE 4 CSS + Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" />
@@ -127,8 +128,28 @@
             padding: 3rem 1rem;
         }
 
+        /*
+         * Panel Daftar Personal dibuat setinggi panel Treeview.
+         * Daftar yang panjang discroll di dalam panel kanan, bukan
+         * memperpanjang halaman dan menggeser posisi footer/kolom kiri.
+         */
+        .org-personal-card-body {
+            height: 70vh;
+            min-height: 70vh;
+            max-height: 70vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-gutter: stable;
+        }
+
         @media (max-width: 768px) {
             .org-tree-card {
+                max-height: 50vh;
+            }
+
+            .org-personal-card-body {
+                height: 50vh;
+                min-height: 50vh;
                 max-height: 50vh;
             }
         }
@@ -138,6 +159,196 @@
             .tree-list .tree-item::after { left: -0.75rem; width: 0.75rem; }
             .node-label { font-size: 0.8rem; }
         }
+
+        /* === Palet hijau SITANDI untuk Treeview === */
+        .tree-card-title-icon,
+        .personal-card-title-icon {
+            color: #409b8e !important;
+        }
+
+        .tree-toggle.selected {
+            background-color: rgba(64, 155, 142, 0.16);
+            color: #32877b;
+        }
+
+        .tree-toggle:hover {
+            background-color: rgba(64, 155, 142, 0.09);
+        }
+
+        /* Expand / Collapse: aktif hijau, tidak aktif abu-abu */
+        #expandAllBtn,
+        #collapseAllBtn {
+            background-color: transparent;
+            border: 1px solid #adb5bd;
+            color: #7b858e;
+            transition: background-color .18s ease, color .18s ease, border-color .18s ease;
+        }
+
+        #expandAllBtn.is-active,
+        #collapseAllBtn.is-active {
+            background-color: #409b8e;
+            border-color: #409b8e;
+            color: #fff;
+        }
+
+        #expandAllBtn:not(.is-active):hover,
+        #collapseAllBtn:not(.is-active):hover {
+            background-color: rgba(108, 117, 125, .10);
+            border-color: #8b949c;
+            color: #59636c;
+        }
+
+        /* Input pencarian mengikuti warna tema, termasuk ikon search */
+        .org-tree-card .input-group-text {
+            background-color: var(--bs-tertiary-bg) !important;
+            color: var(--bs-secondary-color) !important;
+            border-color: var(--bs-border-color) !important;
+        }
+
+        .org-tree-card .input-group-text .bi-search {
+            color: var(--bs-secondary-color) !important;
+        }
+
+        .org-tree-card #searchInput {
+            background-color: var(--bs-body-bg);
+            color: var(--bs-body-color);
+            border-color: var(--bs-border-color);
+        }
+
+        .org-tree-card #searchInput::placeholder {
+            color: var(--bs-secondary-color);
+            opacity: .8;
+        }
+
+        [data-bs-theme="dark"] .tree-toggle.selected,
+        .dark-mode .tree-toggle.selected {
+            background-color: rgba(64, 155, 142, .20);
+            color: #a4dfcb;
+        }
+
+        [data-bs-theme="dark"] .tree-toggle:hover,
+        .dark-mode .tree-toggle:hover {
+            background-color: rgba(64, 155, 142, .12);
+        }
+
+        [data-bs-theme="dark"] #expandAllBtn:not(.is-active),
+        [data-bs-theme="dark"] #collapseAllBtn:not(.is-active),
+        .dark-mode #expandAllBtn:not(.is-active),
+        .dark-mode #collapseAllBtn:not(.is-active) {
+            color: #aeb6bd;
+            border-color: #68727b;
+        }
+
+        [data-bs-theme="dark"] #expandAllBtn:not(.is-active):hover,
+        [data-bs-theme="dark"] #collapseAllBtn:not(.is-active):hover,
+        .dark-mode #expandAllBtn:not(.is-active):hover,
+        .dark-mode #collapseAllBtn:not(.is-active):hover {
+            background-color: rgba(255, 255, 255, .08);
+            color: #e2e6e9;
+        }
+
+
+        /* Footer mengikuti area konten utama; sidebar tetap terlihat di sisi kiri. */
+        .app-footer {
+            margin-left: var(--lte-sidebar-width, 250px) !important;
+            width: calc(100% - var(--lte-sidebar-width, 250px)) !important;
+            box-sizing: border-box;
+        }
+
+        /* Pada layar kecil sidebar menjadi overlay sehingga footer kembali penuh. */
+        @media (max-width: 767.98px) {
+            .app-footer {
+                margin-left: 0 !important;
+                width: 100% !important;
+            }
+        }
+    
+        /* =====================================================
+           FINAL LAYOUT: TREEVIEW SAMA DENGAN DASHBOARD
+           Sidebar hijau memenuhi kolom kiri dari atas ke bawah.
+           Header putih hanya dimulai setelah sidebar.
+        ===================================================== */
+
+        @media (min-width: 768px) {
+            .app-header::before,
+            .app-wrapper::before {
+                content: none !important;
+                display: none !important;
+            }
+
+            body.layout-fixed .app-wrapper > .app-sidebar.sitandi-sidebar,
+            body.layout-fixed .app-sidebar.sitandi-sidebar {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                bottom: 0 !important;
+                width: 240px !important;
+                min-width: 240px !important;
+                height: 100vh !important;
+                max-height: 100vh !important;
+                margin: 0 !important;
+                z-index: 1040 !important;
+                background: linear-gradient(
+                    180deg,
+                    #246e65 0%,
+                    #32877b 42%,
+                    #409b8e 100%
+                ) !important;
+                overflow: hidden !important;
+            }
+
+            body.layout-fixed .app-sidebar.sitandi-sidebar .sidebar {
+                height: 100% !important;
+                min-height: 0 !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+                background: transparent !important;
+            }
+
+            body.layout-fixed .app-wrapper > .app-header,
+            body.layout-fixed .app-wrapper header.app-header,
+            body.layout-fixed .app-header {
+                position: sticky !important;
+                display: flex !important;
+                top: 0 !important;
+                left: auto !important;
+                right: auto !important;
+                width: calc(100% - 240px) !important;
+                max-width: calc(100% - 240px) !important;
+                margin: 0 0 0 240px !important;
+                box-sizing: border-box !important;
+                background: var(--bs-body-bg, #ffffff) !important;
+                z-index: 1041 !important;
+            }
+
+            body.layout-fixed .app-main,
+            body.layout-fixed .app-footer {
+                width: calc(100% - 240px) !important;
+                max-width: calc(100% - 240px) !important;
+                margin-left: 240px !important;
+                box-sizing: border-box !important;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            body.layout-fixed .app-sidebar.sitandi-sidebar {
+                top: var(--lte-navbar-height, 56px) !important;
+                left: auto !important;
+                width: 250px !important;
+                min-width: 250px !important;
+                height: auto !important;
+                max-height: calc(100vh - var(--lte-navbar-height, 56px)) !important;
+            }
+
+            body.layout-fixed .app-header,
+            body.layout-fixed .app-main,
+            body.layout-fixed .app-footer {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+            }
+        }
+
     </style>
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -157,12 +368,9 @@
                 <div class="row g-2 align-items-center mb-4">
                     <div class="col">
                         <h1 class="fs-2 fw-bold mb-1">
-                            <i class="bi bi-diagram-3 me-2 text-primary"></i>
+                            <i class="bi bi-diagram-3 me-2" style="color: #409b8e;"></i>
                             Struktur Organisasi Perangkat Daerah Se-Jawa Timur
                         </h1>
-                        <p class="text-body-secondary small mb-0">
-                            Pilih Bidang di tree untuk menampilkan daftar personal (nama & jabatan) di panel kanan.
-                        </p>
                     </div>
                 </div>
 
@@ -172,7 +380,7 @@
                         <div class="card">
                             <div class="card-header d-flex align-items-center justify-content-between">
                                 <h3 class="card-title mb-0">
-                                    <i class="bi bi-tree me-2 text-success"></i>
+                                    <i class="bi bi-tree me-2 text-success tree-card-title-icon"></i>
                                     Pohon Struktur Organisasi
                                 </h3>
                                 <div class="d-flex gap-2">
@@ -187,7 +395,7 @@
                             <div class="card-body org-tree-card pt-3">
                                 <div class="position-relative mb-3">
                                     <div class="input-group">
-                                        <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                        <span class="input-group-text bg-body border-end-0"><i class="bi bi-search text-body-secondary"></i></span>
                                         <input type="text" id="searchInput" class="form-control border-start-0 ps-0" placeholder="Cari instansi, unit, bidang, jabatan, atau nama orang..." autocomplete="off" aria-label="Cari struktur organisasi">
                                         <button class="btn btn-outline-secondary d-none" type="button" id="clearSearchBtn">
                                             <i class="bi bi-x-lg"></i>
@@ -224,19 +432,6 @@
                             </div>
                         </div>
 
-                        <div class="card mt-3">
-                            <div class="card-body py-2">
-                                <div class="d-flex flex-wrap gap-2 align-items-center">
-                                    <span class="fw-bold small me-1">Keterangan:</span>
-                                    <span class="badge text-bg-success">Provinsi</span>
-                                    <span class="badge text-bg-primary">Kabupaten</span>
-                                    <span class="badge text-bg-warning">Kota</span>
-                                    <span class="badge text-bg-info">OPD</span>
-                                    <span class="badge text-bg-danger">Bidang</span>
-                                    <span class="badge text-bg-secondary">Unit</span>
-                                </div>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- ============ KOLOM KANAN: Personal table ============ -->
@@ -244,14 +439,14 @@
                         <div class="card">
                             <div class="card-header d-flex align-items-center justify-content-between">
                                 <h3 class="card-title mb-0">
-                                    <i class="bi bi-people me-2 text-primary"></i>
+                                    <i class="bi bi-people me-2 text-success personal-card-title-icon"></i>
                                     Daftar Personal
                                 </h3>
                             </div>
-                            <div class="card-body" id="personalContainer">
+                            <div class="card-body org-personal-card-body" id="personalContainer">
                                 <div id="personalPlaceholder" class="org-personal-empty">
                                     <i class="bi bi-arrow-left-circle fs-1 d-block mb-2 text-body-tertiary"></i>
-                                    <p class="mb-0">Pilih salah satu <strong>Bidang</strong> di tree untuk melihat daftar personal.</p>
+                                    <p class="mb-0">Buka <strong>Bidang</strong>, lalu pilih <strong>unit paling bawah</strong> untuk melihat daftar personal.</p>
                                 </div>
 
                                 <div id="personalLoading" class="loading-spinner">
@@ -271,7 +466,7 @@
                                             <h4 id="personalBidangName" class="fs-5 fw-semibold mb-1"></h4>
                                             <p id="personalBreadcrumb" class="text-body-secondary small mb-0"></p>
                                         </div>
-                                        <div class="d-flex gap-2">
+                                        <div class="d-flex gap-2" id="personalActions">
                                             <a id="btnExportPersonalExcel" class="btn btn-outline-success btn-sm" href="#">
                                                 <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
                                             </a>
@@ -285,7 +480,7 @@
                                     </div>
                                     <div class="table-responsive">
                                         <table class="table table-striped table-hover align-middle mb-0">
-                                            <thead class="table-light">
+                                            <thead class="table-light" id="personalTableHead">
                                                 <tr>
                                                     <th class="fw-semibold small text-uppercase" style="width: 60px;">No</th>
                                                     <th class="fw-semibold small text-uppercase">Nama</th>
@@ -455,6 +650,7 @@
 
     <script th:inline="javascript">
         var isAdmin = /*[[${#authorization.expression('hasRole(''ADMIN'')')}]]*/ false;
+        var kodeInstansiPengguna = /*[[${kodeInstansiPengguna}]]*/ null;
     </script>
     <script th:inline="none">
         (function() {
@@ -485,6 +681,10 @@
             var personalBidangName = document.getElementById('personalBidangName');
             var personalBreadcrumb = document.getElementById('personalBreadcrumb');
             var personalTableBody = document.getElementById('personalTableBody');
+            var personalTableHead = document.getElementById('personalTableHead');
+            var defaultPersonalTableHeadHtml = personalTableHead
+                ? personalTableHead.innerHTML
+                : '';
 
             // === Element refs (controls) ===
             var expandAllBtn = document.getElementById('expandAllBtn');
@@ -540,10 +740,16 @@
 
             // Awalan sapaan pada JSON bukan bagian dari nama unit/jabatan.
             function cleanUnitLabel(value) {
-                return String(value || '')
+                var label = String(value || '')
                     .trim()
                     .replace(/^(?:Sdr\.?|Sdr,|Sdri\.?|Sdri,|Bp\.?|Ibu)\s*/i, '')
                     .trim();
+
+                // Ubah label Bidang dan Tim Kerja dari nama pada JSON.
+                label = label.replace(/^Kabid\b/i, 'Bidang');
+                label = label.replace(/^Ketua\s+Tim\s+Kerja\b/i, 'Tim Kerja');
+
+                return label;
             }
 
             // Istilah jabatan/unit. Node UNIT daun yang tidak memuat istilah ini
@@ -551,33 +757,64 @@
             var POSITION_TERMS = [
                 'GUBERNUR', 'WAKIL GUBERNUR', 'SEKRETARIS', 'SEKDA', 'ASISTEN',
                 'KEPALA', 'KARO', 'KABAG', 'KABID', 'KASUBBAG', 'KASUBAG',
-                'KASUBKOOR', 'KASI', 'BAGIAN', 'BIDANG', 'CABANG DINAS',
+                'KASUBKOOR', 'SUBKOR', 'KASI', 'BAGIAN', 'BIDANG', 'CABANG DINAS',
                 'KETUA', 'TIM KERJA', 'STAF', 'STAFF', 'ADMIN', 'SUBBAG',
-                'SUB BAG', 'SUBAG', 'SUBKOOR', 'SUB KOOR', 'SUBKOORDINATOR',
-                'SUB KOORDINATOR', 'KOORDINATOR', 'PENGELOLA', 'PENGADMINISTRASI',
+                'SUB BAG', 'SUB BAGIAN', 'SUBBAGIAN', 'SUBAG', 'SUBKOOR', 'SUB KOOR', 'SUBKOORDINATOR',
+                'SUB-KOORDINATOR', 'SUB KOORDINATOR', 'KOORDINATOR', 'PENGELOLA', 'PENGADMINISTRASI',
                 'PENGAWAS', 'PENGUJI', 'PENYUSUN', 'ANALIS', 'PRANATA',
                 'PENGENDALI', 'PENATA', 'PELAKSANA', 'PEMERIKSA', 'PENYULUH',
                 'PEREKAM', 'ARSIPARIS', 'PUSTAKAWAN', 'DOKTER', 'PERAWAT',
                 'OPERATOR', 'PENGOLAH', 'PENELAAH', 'PEMROSES', 'PENGEMBANG',
                 'PEMELIHARA', 'PETUGAS', 'BENDAHARA', 'PENYELIA', 'PEMBINA',
-                'PENANGGUNG JAWAB', 'PENATA LAKSANA', 'PENGHULU', 'PENYUNTING',
+                'PENANGGUNG JAWAB', 'PENATA LAKSANA', 'PERSURATAN', 'PENGHULU', 'PENYUNTING',
                 'PENERJEMAH', 'PENELITI', 'PENILAI', 'PENGAWAL', 'JURU',
                 'PENGEMUDI', 'PENGAMAN', 'PENGATUR', 'PEMBANTU', 'PENYERAH',
                 'PENGURUS', 'PENYIMPAN', 'PEMUTAKHIR', 'PENGHIMPUN',
                 'PENGUMPUL', 'PENYAJI', 'FUNGSIONAL', 'AHLI', 'TERAMPIL'
             ];
 
+            function escapeRegExp(value) {
+                return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+
             function isPersonLeaf(rawNode) {
                 var type = String(rawNode.tipe || '').trim().toUpperCase();
                 var children = Array.isArray(rawNode.children) ? rawNode.children : [];
-                if (type !== 'UNIT' || children.length > 0) return false;
+
+                if (type !== 'UNIT') return false;
+
+                // Personal pada sebagian data memiliki child bertipe INSTANSI.
+                // Child tersebut hanya referensi OPD, bukan bawahan organisasi.
+                var hasStructuralChild = children.some(function(child) {
+                    return String(child.tipe || '').trim().toUpperCase() !== 'INSTANSI';
+                });
+                if (hasStructuralChild) return false;
 
                 var name = cleanUnitLabel(rawNode.nama).toUpperCase();
                 if (!name) return false;
 
+                // Node yang namanya berupa jabatan/unit tetap dipertahankan.
                 return !POSITION_TERMS.some(function(term) {
-                    return name.indexOf(term) !== -1;
+                    var pattern = new RegExp(
+                        '^' + escapeRegExp(term) + '(?=$|[\\s.,/\\-])'
+                    );
+                    return pattern.test(name);
                 });
+            }
+
+            // Penanda kelompok "Staf ..." pada sebagian cabang JSON bukan
+            // personal dan bukan unit tersendiri. Penanda ini disembunyikan
+            // jika nama-nama personal berada sejajar di bawah parent yang sama.
+            function isStaffGroupLabel(rawNode) {
+                if (!rawNode || String(rawNode.tipe || '').trim().toUpperCase() !== 'UNIT') {
+                    return false;
+                }
+
+                var children = Array.isArray(rawNode.children) ? rawNode.children : [];
+                if (children.length > 0) return false;
+
+                var name = cleanUnitLabel(rawNode.nama).toUpperCase();
+                return /^(?:STAF|STAFF)(?=$|[\\s.,/\\-])/.test(name);
             }
 
             // Dua hash dipakai sebagai sidik jari subtree agar hanya INSTANSI
@@ -641,7 +878,7 @@
 
                 var rawRoot = payload.data;
                 var instansiNodes = [];
-                var seenInstansi = new Set();
+                var instansiIndexByKey = new Map();
                 var totalInstansi = 0;
 
                 function collectInstansi(rawNode) {
@@ -649,15 +886,28 @@
 
                     if (String(rawNode.tipe || '').toUpperCase() === 'INSTANSI') {
                         totalInstansi++;
+
+                        // Identitas OPD ditentukan oleh kode dan nama instansi.
+                        // Respons API mengulang instansi yang sama di banyak cabang;
+                        // subtree tidak dipakai sebagai identitas karena posisi
+                        // kemunculan tidak boleh membuat OPD tampil berkali-kali.
                         var key = [
                             String(rawNode.kode || '').trim(),
-                            normalizeTreeText(rawNode.nama),
-                            createSubtreeSignature(rawNode)
+                            normalizeTreeText(rawNode.nama)
                         ].join('|');
 
-                        if (!seenInstansi.has(key)) {
-                            seenInstansi.add(key);
+                        if (!instansiIndexByKey.has(key)) {
+                            instansiIndexByKey.set(key, instansiNodes.length);
                             instansiNodes.push(rawNode);
+                        } else {
+                            // Jika API mengirim beberapa versi subtree untuk OPD
+                            // yang sama, pertahankan versi dengan struktur terlengkap.
+                            var existingIndex = instansiIndexByKey.get(key);
+                            var existingNode = instansiNodes[existingIndex];
+
+                            if (countJsonNodes(rawNode) > countJsonNodes(existingNode)) {
+                                instansiNodes[existingIndex] = rawNode;
+                            }
                         }
                     }
 
@@ -666,6 +916,28 @@
                 }
 
                 collectInstansi(rawRoot);
+
+                // ADMIN melihat seluruh instansi. USER hanya melihat instansi
+                // yang ditetapkan pada akun lokal beserta seluruh turunannya.
+                if (!isAdmin) {
+                    var kodeAkses = String(kodeInstansiPengguna || '').trim();
+
+                    if (!kodeAkses) {
+                        throw new Error(
+                            'Akun pengguna belum memiliki kode instansi. Hubungi Admin untuk menetapkan instansi.'
+                        );
+                    }
+
+                    instansiNodes = instansiNodes.filter(function(node) {
+                        return String(node.kode || '').trim() === kodeAkses;
+                    });
+
+                    if (instansiNodes.length === 0) {
+                        throw new Error(
+                            'Instansi yang ditetapkan pada akun tidak ditemukan dalam file sotk.json.'
+                        );
+                    }
+                }
 
                 if (instansiNodes.length === 0) {
                     throw new Error('Tidak ditemukan node INSTANSI dalam file JSON.');
@@ -677,10 +949,13 @@
                     uniqueInstansi: instansiNodes.length,
                     duplicateInstansi: totalInstansi - instansiNodes.length,
                     hiddenPersonNodes: 0,
+                    hiddenStaffGroupLabels: 0,
                     visibleNodes: 1
                 };
                 var nextId = 0;
 
+                // Setiap unit menyimpan personal yang berada langsung di bawahnya.
+                // Personal tidak digabung ke parent Bidang atau unit lain.
                 function transformUnit(rawNode) {
                     if (!rawNode || typeof rawNode !== 'object') return null;
 
@@ -692,21 +967,41 @@
                         return null;
                     }
 
+                    var label = cleanUnitLabel(rawNode.nama) || '(tanpa nama)';
                     var children = Array.isArray(rawNode.children) ? rawNode.children : [];
                     var transformedChildren = [];
                     var personNames = [];
+                    var personnel = [];
+
+                    var hasDirectPersonRecords = children.some(isPersonLeaf);
+
                     children.forEach(function(rawChild) {
+                        // "Staf Bagian ..." pada cabang tertentu hanya penanda
+                        // kelompok. Nama staf sesungguhnya adalah sibling setelahnya.
+                        if (hasDirectPersonRecords && isStaffGroupLabel(rawChild)) {
+                            stats.hiddenStaffGroupLabels++;
+                            return;
+                        }
+
                         if (isPersonLeaf(rawChild)) {
-                            // Nama tetap dikeluarkan dari TreeView, tetapi bisa dicari.
-                            personNames.push(cleanUnitLabel(rawChild.nama));
+                            var personName = cleanUnitLabel(rawChild.nama);
+
+                            // Simpan personal hanya pada unit induk langsung.
+                            personNames.push(personName);
+                            personnel.push({
+                                nama: personName,
+                                unit: label,
+                                jabatan: 'Staf'
+                            });
+
                             stats.hiddenPersonNodes++;
                             return;
                         }
+
                         var child = transformUnit(rawChild);
                         if (child) transformedChildren.push(child);
                     });
 
-                    var label = cleanUnitLabel(rawNode.nama) || '(tanpa nama)';
                     var isBidang = /^(?:KABID\b|KEPALA BIDANG\b|BIDANG\b)/i.test(label);
 
                     stats.visibleNodes++;
@@ -717,6 +1012,7 @@
                         tipe: 'UNIT',
                         badgeType: isBidang ? 'BIDANG' : 'UNIT',
                         personNames: personNames,
+                        personnel: personnel,
                         children: transformedChildren
                     };
                 }
@@ -746,6 +1042,7 @@
                         tipe: 'OPD',
                         badgeType: 'OPD',
                         personNames: personNames,
+                        personnel: [],
                         children: transformedChildren
                     };
                 }
@@ -770,21 +1067,24 @@
             }
 
             /**
-             * Build satu node tree dan rekursif child-nya.
-             * Untuk tipe BIDANG: klik = load personal, bukan expand/collapse.
+             * Build satu node Treeview beserta seluruh turunannya.
+             * Bidang dan unit yang masih memiliki anak hanya expand/collapse.
+             * Personal ditampilkan setelah unit paling bawah dipilih.
              */
             function createNodeElement(node) {
                 var li = document.createElement('li');
                 li.className = 'tree-item';
-                li.dataset.nodeId = node.id;
-                li.dataset.nodeTipe = node.tipe;
-                treeElementsById[String(node.id)] = li;
 
-                var hasChildren = node.children && node.children.length > 0;
-                var tipe = (node.tipe || '').toUpperCase();
-                var displayTipe = (node.badgeType || node.tipe || 'UNIT').toUpperCase();
-                var isBidang = (tipe === 'BIDANG');
-                var expandedByDefault = (tipe === 'PROVINSI' && hasChildren);
+                var displayTipe = String(node.badgeType || node.tipe || 'UNIT').toUpperCase();
+                var hasChildren = Array.isArray(node.children) && node.children.length > 0;
+                var isTerminalUnit = displayTipe === 'UNIT' && !hasChildren;
+                var expandedByDefault = displayTipe === 'PROVINSI' && hasChildren;
+
+                // Gunakan kategori tampilan agar pencarian/preselect Bidang konsisten.
+                li.dataset.nodeId = node.id;
+                li.dataset.nodeTipe = displayTipe;
+                li.dataset.nodeCategory = displayTipe;
+                treeElementsById[String(node.id)] = li;
 
                 var toggle = document.createElement('div');
                 toggle.className = 'tree-toggle' + (expandedByDefault ? ' expanded' : '');
@@ -795,10 +1095,11 @@
                 if (hasChildren) {
                     chevron.className = 'bi bi-chevron-down';
                     chevron.style.fontSize = '0.875rem';
-                } else if (isBidang) {
+                } else if (isTerminalUnit) {
+                    // Penanda bahwa unit ini dapat dipilih untuk melihat personal.
                     chevron.className = 'bi bi-chevron-right';
                     chevron.style.fontSize = '0.875rem';
-                    chevron.style.opacity = '0.6';
+                    chevron.style.opacity = '0.7';
                 } else {
                     chevron.className = 'bi bi-dash';
                     chevron.style.opacity = '0.3';
@@ -821,63 +1122,181 @@
                 badge.textContent = displayTipe;
                 toggle.appendChild(badge);
 
+                if (hasChildren) {
+                    toggle.title = 'Klik untuk membuka atau menutup struktur di bawahnya';
+                } else if (isTerminalUnit) {
+                    toggle.title = 'Klik untuk melihat daftar personal pada unit ini';
+                }
+
                 li.appendChild(toggle);
 
+                var childrenUl = null;
                 if (hasChildren) {
-                    var childrenUl = document.createElement('ul');
+                    childrenUl = document.createElement('ul');
                     childrenUl.className = 'tree-children' + (expandedByDefault ? ' expanded' : '');
+
                     for (var i = 0; i < node.children.length; i++) {
                         childrenUl.appendChild(createNodeElement(node.children[i]));
                     }
+
                     li.appendChild(childrenUl);
-
-                    toggle.addEventListener('click', (function(ul, togg) {
-                        return function(e) {
-                            e.stopPropagation();
-                            var expanded = togg.dataset.expanded === 'true';
-                            var nextExpanded = !expanded;
-                            togg.dataset.expanded = nextExpanded ? 'true' : 'false';
-                            togg.classList.toggle('expanded', nextExpanded);
-                            ul.classList.toggle('expanded', nextExpanded);
-                        };
-                    })(childrenUl, toggle));
                 }
 
-                // Interaksi pemilihan Bidang lama tetap dipertahankan untuk data
-                // backend yang kelak dipetakan ke ID Bidang. Node JSON lokal saat ini
-                // tetap bertipe UNIT sehingga tidak memanggil endpoint dengan ID buatan.
-                if (isBidang) {
-                    toggle.addEventListener('click', (function(togg, n) {
-                        return function(e) {
-                            e.stopPropagation();
-                            selectBidang(togg, n);
-                        };
-                    })(toggle, node));
-                }
+                toggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+
+                    if (childrenUl) {
+                        var expanded = toggle.dataset.expanded === 'true';
+                        var nextExpanded = !expanded;
+
+                        toggle.dataset.expanded = nextExpanded ? 'true' : 'false';
+                        toggle.classList.toggle('expanded', nextExpanded);
+                        childrenUl.classList.toggle('expanded', nextExpanded);
+
+                        // Klik Bidang/unit induk hanya membuka struktur.
+                        showPersonalPlaceholder();
+                        return;
+                    }
+
+                    if (isTerminalUnit) {
+                        selectUnit(toggle, node);
+                        return;
+                    }
+
+                    showPersonalPlaceholder();
+                });
 
                 return li;
             }
 
-            function selectBidang(toggleEl, node) {
+            function showPersonalPlaceholder() {
+                if (selectedToggleEl) {
+                    selectedToggleEl.classList.remove('selected');
+                    selectedToggleEl = null;
+                }
+
+                personalPlaceholder.classList.remove('d-none');
+                personalLoading.classList.remove('active');
+                personalError.classList.add('d-none');
+                personalContent.classList.add('d-none');
+
+                currentBidangId = null;
+                currentBidangTipe = 'JSON';
+                personalBidangName.textContent = '';
+                personalBreadcrumb.textContent = '';
+                personalTableBody.innerHTML = '';
+
+                var personalActions = document.getElementById('personalActions');
+                if (personalActions) personalActions.classList.add('d-none');
+            }
+
+            function selectUnit(toggleEl, node) {
                 if (selectedToggleEl) {
                     selectedToggleEl.classList.remove('selected');
                 }
+
                 toggleEl.classList.add('selected');
                 selectedToggleEl = toggleEl;
 
-                // Tampilkan header dulu dengan placeholder breadcrumb; baru ganti
-                // dengan teks dari backend begitu /breadcrumb selesai.
+                currentBidangId = null;
+                currentBidangTipe = 'JSON';
+
+                // Judul panel mengikuti unit yang dipilih, bukan nama Bidang induk.
                 personalBidangName.textContent = node.nama || '';
-                personalBreadcrumb.textContent = 'Memuat jalur…';
-                currentBidangId = node.id;
-                currentBidangTipe = node.tipe;
-                if (node.tipe === 'BIDANG') {
-                    document.getElementById('btnExportPersonalExcel').href =
-                        APP_CTX + 'api/v1/organisasi/export/excel?bidangId=' + node.id;
-                    document.getElementById('btnExportPersonalPdf').href =
-                        APP_CTX + 'api/v1/organisasi/export/pdf?bidangId=' + node.id;
+
+                var personalActions = document.getElementById('personalActions');
+                if (personalActions) personalActions.classList.add('d-none');
+
+                loadPersonalFromJson(node);
+            }
+
+            function findNodePath(nodes, targetId, path) {
+                path = path || [];
+
+                for (var i = 0; i < nodes.length; i++) {
+                    var node = nodes[i];
+                    var currentPath = path.concat(node.nama || '');
+
+                    if (String(node.id) === String(targetId)) {
+                        return currentPath;
+                    }
+
+                    var found = findNodePath(node.children || [], targetId, currentPath);
+                    if (found) return found;
                 }
-                loadPersonal(node.id, node.tipe);
+
+                return null;
+            }
+
+            function loadPersonalFromJson(node) {
+                personalPlaceholder.classList.add('d-none');
+                personalContent.classList.add('d-none');
+                personalError.classList.add('d-none');
+                personalLoading.classList.remove('active');
+
+                var path = findNodePath(treeDataCache, node.id, []);
+                personalBreadcrumb.textContent = path ? path.join(' / ') : '';
+
+                var rows = Array.isArray(node.personnel) ? node.personnel : [];
+                renderJsonPersonal(rows);
+
+                console.info('[OrganisasiTree] Unit dipilih:', node.nama,
+                    '| jumlah personal:', rows.length);
+            }
+
+            function renderJsonPersonal(rows) {
+                personalTableBody.innerHTML = '';
+
+                if (personalTableHead) {
+                    personalTableHead.innerHTML =
+                        '<tr>' +
+                            '<th class="fw-semibold small text-uppercase" style="width:60px">No</th>' +
+                            '<th class="fw-semibold small text-uppercase">Nama Personal</th>' +
+                            '<th class="fw-semibold small text-uppercase">Jabatan</th>' +
+                        '</tr>';
+                }
+
+                var personalActions = document.getElementById('personalActions');
+                if (personalActions) personalActions.classList.add('d-none');
+
+                if (!Array.isArray(rows) || rows.length === 0) {
+                    var emptyRow = document.createElement('tr');
+                    var emptyCell = document.createElement('td');
+                    emptyCell.colSpan = 3;
+                    emptyCell.className = 'text-center text-body-tertiary py-4';
+                    emptyCell.textContent =
+                        'Unit ini belum memiliki data personal pada JSON.';
+                    emptyRow.appendChild(emptyCell);
+                    personalTableBody.appendChild(emptyRow);
+                    personalContent.classList.remove('d-none');
+                    return;
+                }
+
+                rows.forEach(function(person, index) {
+                    var row = document.createElement('tr');
+
+                    var numberCell = document.createElement('td');
+                    numberCell.className = 'text-center fw-medium text-body-secondary';
+                    numberCell.textContent = index + 1;
+                    row.appendChild(numberCell);
+
+                    var nameCell = document.createElement('td');
+                    nameCell.className = 'fw-medium';
+                    nameCell.textContent = person.nama || '-';
+                    row.appendChild(nameCell);
+
+                    // JSON SOTK tidak menyimpan jabatan individual.
+                    // Sesuai klasifikasi yang disepakati, personal di bawah
+                    // unit terpilih ditampilkan sebagai Staf.
+                    var positionCell = document.createElement('td');
+                    positionCell.className = 'text-body-secondary';
+                    positionCell.textContent = 'Staf';
+                    row.appendChild(positionCell);
+
+                    personalTableBody.appendChild(row);
+                });
+
+                personalContent.classList.remove('d-none');
             }
 
             /**
@@ -969,6 +1388,13 @@
             }
 
             function renderPersonal(rows, breadcrumbText) {
+                if (personalTableHead) {
+                    personalTableHead.innerHTML = defaultPersonalTableHeadHtml;
+                }
+                var personalActions = document.getElementById('personalActions');
+                if (personalActions && currentBidangTipe !== 'JSON') {
+                    personalActions.classList.remove('d-none');
+                }
                 personalBreadcrumb.textContent = breadcrumbText || '';
                 personalTableBody.innerHTML = '';
 
@@ -1084,6 +1510,12 @@
                     treeRoot.appendChild(createNodeElement(data[i]));
                 }
                 treeContainer.classList.remove('d-none');
+                // Bila pengguna mengetik saat file JSON masih dibaca, cari setelah siap.
+                if (searchInput && searchInput.value.trim()) {
+                    performSearch(searchInput.value.trim());
+                } else if (searchStatus) {
+                    searchStatus.textContent = '';
+                }
 
                 // Preselect bidang dari query param ?bidangId= (mis. dari global search)
                 var queryParams = new URLSearchParams(window.location.search);
@@ -1096,7 +1528,7 @@
                         if (li) {
                             var togg = li.querySelector(':scope > .tree-toggle');
                             if (togg) {
-                                togg.click(); // memicu selectBidang: load personal + breadcrumb + export
+                                togg.click(); // hanya membuka/menutup Bidang; personal dipilih dari unit paling bawah
                                 li.scrollIntoView({ block: 'nearest' });
                             }
                         }
@@ -1190,7 +1622,7 @@
                 .then(function(payload) {
                     var transformed = transformJsonToTree(payload);
                     renderTree(transformed.data);
-                    console.info('[OrganisasiTree] JSON lokal berhasil diolah.', transformed.stats);
+                    console.info('[OrganisasiTree] Template personal-fix aktif.', transformed.stats);
                 })
                 .catch(function(err) {
                     clearTimeout(timeoutId);
@@ -1204,8 +1636,16 @@
 
             // === Event wiring ===
             if (retryBtn) retryBtn.addEventListener('click', loadTree);
-            expandAllBtn.addEventListener('click', function() { setAllExpanded(true); });
-            collapseAllBtn.addEventListener('click', function() { setAllExpanded(false); });
+            expandAllBtn.addEventListener('click', function() {
+                setAllExpanded(true);
+                expandAllBtn.classList.add('is-active');
+                collapseAllBtn.classList.remove('is-active');
+            });
+            collapseAllBtn.addEventListener('click', function() {
+                setAllExpanded(false);
+                collapseAllBtn.classList.add('is-active');
+                expandAllBtn.classList.remove('is-active');
+            });
 
             // === Filter lokal. Tidak membutuhkan endpoint /api/v1/organisasi/search ===
             if (searchInput) {

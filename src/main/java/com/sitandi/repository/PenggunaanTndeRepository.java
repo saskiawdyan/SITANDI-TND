@@ -13,7 +13,11 @@ import com.sitandi.model.PenggunaanTnde;
 public interface PenggunaanTndeRepository
         extends JpaRepository<PenggunaanTnde, Long> {
 
+    // Mengambil seluruh data untuk Admin.
     List<PenggunaanTnde> findAllByOrderByOpdNamaOpdAsc();
+
+    // Mengambil data berdasarkan OPD pengguna.
+    List<PenggunaanTnde> findAllByOpdIdOrderByOpdNamaOpdAsc(Long opdId);
 
     Optional<PenggunaanTnde> findByOpdId(Long opdId);
 }

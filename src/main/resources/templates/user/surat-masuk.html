@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="id" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Surat Masuk - SITANDI</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-tu.svg}">
 
     <!-- AdminLTE 4 CSS + Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" />
@@ -16,17 +18,18 @@
 
     <div class="app-wrapper">
 
-    <!-- App Header -->
-    <div th:replace="~{common/header :: header}"></div>
+        <!-- App Header -->
+        <div th:replace="~{common/header :: header}"></div>
 
-    <!-- App Sidebar -->
+        <!-- App Sidebar -->
         <div th:replace="~{common/sidebar :: sidebar}"></div>
 
         <!-- App Main Content -->
         <main class="app-main">
             <div class="container-fluid mt-4 mb-4">
+
                 <h1 class="fs-2 fw-bold mb-4">
-                    <i class="bi bi-envelope me-2 text-primary"></i>Surat Masuk
+                    <i class="bi bi-envelope me-2" style="color: #409b8e;"></i>Surat Masuk
                     <span id="labelTahun" class="fs-6 fw-normal text-body-secondary ms-2 d-none"></span>
                 </h1>
 
@@ -86,12 +89,14 @@
                         </table>
                     </div>
                 </div>
+
             </div>
         </main>
-    </div>
 
-    <!-- App Footer -->
-    <div th:replace="~{common/footer :: footer}"></div>
+        <!-- App Footer: harus berada di dalam app-wrapper -->
+        <div th:replace="~{common/footer :: footer}"></div>
+
+    </div>
 
     <!-- Core JS -->
     <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2/dist/umd/popper.min.js"></script>
@@ -100,10 +105,11 @@
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
 
     <script th:src="@{/js/main.js}" type="module"></script>
+
     <script type="module">
         var APP_CTX = window.APP_CONTEXT_PATH || '/';
 
-        var labelTahun   = document.getElementById('labelTahun');
+        var labelTahun    = document.getElementById('labelTahun');
         var loadingSurat  = document.getElementById('loadingSurat');
         var infoTnde      = document.getElementById('infoTnde');
         var pesanInfo     = document.getElementById('pesanInfo');
@@ -126,7 +132,9 @@
                     window.location.href = APP_CTX + 'login';
                     return Promise.reject('Unauthorized');
                 }
+
                 if (!res.ok) throw new Error('HTTP ' + res.status);
+
                 return res.json();
             })
             .then(function(data) {
@@ -154,6 +162,7 @@
 
                 /* Render tabel */
                 var list = data.daftarSurat || [];
+
                 if (list.length === 0) {
                     emptySurat.classList.remove('d-none');
                 } else {
@@ -162,6 +171,7 @@
             })
             .catch(function(err) {
                 if (err === 'Unauthorized') return;
+
                 loadingSurat.classList.add('d-none');
                 pesanError.textContent = 'Gagal memuat data: ' + (err.message || err);
                 errorSurat.classList.remove('d-none');

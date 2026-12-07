@@ -1,3 +1,4 @@
+
 package com.sitandi.config;
 
 import java.io.IOException;
@@ -23,9 +24,11 @@ public class JwtLoginSuccessHandler implements AuthenticationSuccessHandler {
     private final com.sitandi.service.AuthService authService;
     private final com.sitandi.service.ActivityLogService activityLogService;
 
-    public JwtLoginSuccessHandler(JwtUtil jwtUtil, JwtCookieService cookieService,
-                                  com.sitandi.service.AuthService authService,
-                                  com.sitandi.service.ActivityLogService activityLogService) {
+    public JwtLoginSuccessHandler(
+            JwtUtil jwtUtil,
+            JwtCookieService cookieService,
+            com.sitandi.service.AuthService authService,
+            com.sitandi.service.ActivityLogService activityLogService) {
         this.jwtUtil = jwtUtil;
         this.cookieService = cookieService;
         this.authService = authService;
@@ -33,28 +36,45 @@ public class JwtLoginSuccessHandler implements AuthenticationSuccessHandler {
     }
 
     @Override
-    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
-                                        Authentication authentication) throws IOException {
+    public void onAuthenticationSuccess(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Authentication authentication) throws IOException {
+
         String contextPath = request.getContextPath();
         String username = authentication.getName();
+
         String role = authentication.getAuthorities().stream()
                 .findFirst()
                 .map(GrantedAuthority::getAuthority)
                 .orElse("ROLE_USER");
 
         try {
-            com.sitandi.model.Pengguna pengguna = authService.getByUsername(username);
-            activityLogService.log(pengguna, "LOGIN_BERHASIL", "Login berhasil via form");
+            com.sitandi.model.Pengguna pengguna =
+                    authService.getByUsername(username);
+
+            activityLogService.log(
+                    pengguna,
+                    "LOGIN_BERHASIL",
+                    "Login berhasil via form"
+            );
         } catch (Exception ignored) {
-            // kalau user tidak ditemukan di tabel pengguna, tetap lanjut login
+            // Jika user tidak ditemukan, proses login tetap dilanjutkan.
         }
 
-        cookieService.tulis(response, jwtUtil.generateToken(username, role), contextPath);
+        // Membuat JWT dan menyimpan cookie autentikasi.
+        cookieService.tulis(
+                response,
+                jwtUtil.generateToken(username, role),
+                contextPath
+        );
 
-        // Save TNDE Data to Session
+        // Menyimpan data TNDE ke session jika tersedia.
         Object details = authentication.getDetails();
+
         if (details instanceof TndeLoginResponseDto.TndeLoginDataDto tndeData) {
             TndeUserDataDto userData = tndeData.getUser();
+
             HttpSession session = request.getSession(true);
             session.setAttribute("username", userData.getUsername());
             session.setAttribute("nama", userData.getNama());
@@ -63,12 +83,7 @@ public class JwtLoginSuccessHandler implements AuthenticationSuccessHandler {
             session.setAttribute("tndeToken", tndeData.getToken());
         }
 
-        // Redirect berdasarkan role
-        boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"));
-
-        String target = isAdmin ? "/admin/dashboard" : "/organisasi/tree";
-
-        response.sendRedirect(contextPath + target);
+        // ADMIN dan USER diarahkan ke dashboard setelah login.
+        response.sendRedirect(contextPath + "/admin/dashboard");
     }
 }

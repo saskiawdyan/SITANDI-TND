@@ -1,76 +1,500 @@
 
 <!DOCTYPE html>
-<html lang="id" xmlns:th="http://www.thymeleaf.org"
+<html lang="id"
+      xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
 <body>
-    <!--
-      ============================================================
-      AdminLTE 4 — App Sidebar
-      ============================================================
-      • .app-sidebar         — sidebar wrapper
-      • .sidebar             — inner scrollable area
-      • .nav-sidebar         — navigation menu
-      • data-lte-toggle="treeview" — untuk menu dengan submenu
-      ============================================================
-    -->
-    <aside th:fragment="sidebar"
-           class="app-sidebar bg-body-secondary shadow"
-           data-bs-theme="dark">
 
-        <div class="sidebar">
+<aside th:fragment="sidebar"
+       class="app-sidebar sitandi-sidebar"
+       data-bs-theme="dark">
 
-            <!-- Primary Navigation Menu -->
-            <nav class="mt-2">
-                <ul class="nav nav-sidebar flex-column"
-                    data-lte-toggle="treeview"
-                    role="menu">
+    <div class="sidebar">
 
-                    <!-- Admin Menu -->
-                    <li class="nav-header" sec:authorize="hasRole('ADMIN')">
-                        <span class="nav-header-text">ADMIN</span>
-                    </li>
+        <!-- BRAND / LOGO -->
+        <div class="sidebar-brand">
 
-                    <!-- Dashboard -->
-                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                        <a th:href="@{/admin/dashboard}" class="nav-link">
-                            <i class="nav-icon bi bi-speedometer2"></i>
-                            <p>Dashboard</p>
-                        </a>
-                    </li>
+            <div class="sidebar-logo">
+                <img th:src="@{/images/logo-tu.svg}" alt="Logo SITANDI">
+            </div>
 
-                    <!-- Struktur Organisasi -->
-                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                        <a th:href="@{/organisasi/tree}" class="nav-link">
-                            <i class="nav-icon bi bi-diagram-3"></i>
-                            <p>Struktur Organisasi</p>
-                        </a>
-                    </li>
+            <h5 class="sidebar-brand-title">SITANDI-TND</h5>
 
-                    <!-- Kelola Pengguna -->
-                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                        <a th:href="@{/admin/pengguna}" class="nav-link">
-                            <i class="nav-icon bi bi-people"></i>
-                            <p>Kelola Pengguna</p>
-                        </a>
-                    </li>
-                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                        <a th:href="@{/admin/activity-log}" class="nav-link">
-                            <i class="nav-icon bi bi-journal-text"></i>
-                            <p>Activity Log</p>
-                        </a>
-                    </li>
-
-                    <!-- Penggunaan TNDE -->
-                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
-                        <a th:href="@{/penggunaan-tnde}" class="nav-link">
-                            <i class="nav-icon bi bi-file-earmark-bar-graph"></i>
-                            <p>Penggunaan TNDE</p>
-                        </a>
-                    </li>
-
-                </ul>
-            </nav>
         </div>
-    </aside>
+
+        <!-- NAVIGATION -->
+        <nav class="sidebar-navigation">
+
+            <div class="sidebar-section-title"
+                 sec:authorize="hasAnyRole('ADMIN','USER')">
+                MENU UTAMA
+            </div>
+
+            <ul class="nav nav-sidebar flex-column"
+                data-lte-toggle="treeview"
+                role="menu">
+
+                <!-- Dashboard: ADMIN dan USER -->
+                <li class="nav-item"
+                    sec:authorize="hasAnyRole('ADMIN','USER')">
+
+                    <a th:href="@{/admin/dashboard}" class="nav-link">
+
+                        <span class="nav-icon-wrapper">
+                            <i class="nav-icon bi bi-speedometer2"></i>
+                        </span>
+
+                        <p>Dashboard</p>
+
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+
+                    </a>
+                </li>
+
+                <!-- Struktur Organisasi: ADMIN dan USER -->
+                <li class="nav-item"
+                    sec:authorize="hasAnyRole('ADMIN','USER')">
+
+                    <a th:href="@{/organisasi/tree}" class="nav-link">
+
+                        <span class="nav-icon-wrapper">
+                            <i class="nav-icon bi bi-diagram-3"></i>
+                        </span>
+
+                        <p>Struktur Organisasi</p>
+
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+
+                    </a>
+                </li>
+
+                <!-- Kelola Pengguna: ADMIN saja -->
+                <li class="nav-item"
+                    sec:authorize="hasRole('ADMIN')">
+
+                    <a th:href="@{/admin/pengguna}" class="nav-link">
+
+                        <span class="nav-icon-wrapper">
+                            <i class="nav-icon bi bi-people"></i>
+                        </span>
+
+                        <p>Kelola Pengguna</p>
+
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+
+                    </a>
+                </li>
+
+                <!-- Activity Log: ADMIN saja -->
+                <li class="nav-item"
+                    sec:authorize="hasRole('ADMIN')">
+
+                    <a th:href="@{/admin/activity-log}" class="nav-link">
+
+                        <span class="nav-icon-wrapper">
+                            <i class="nav-icon bi bi-journal-text"></i>
+                        </span>
+
+                        <p>Activity Log</p>
+
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+
+                    </a>
+                </li>
+
+                <!-- Penggunaan TNDE: ADMIN saja -->
+                <li class="nav-item"
+                    sec:authorize="hasRole('ADMIN')">
+
+                    <a th:href="@{/penggunaan-tnde}" class="nav-link">
+
+                        <span class="nav-icon-wrapper">
+                            <i class="nav-icon bi bi-file-earmark-bar-graph"></i>
+                        </span>
+
+                        <p>Penggunaan TNDE</p>
+
+                        <i class="bi bi-chevron-right nav-arrow"></i>
+
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+        <!-- FOOTER -->
+        <div class="sidebar-footer">
+
+            <div class="sidebar-footer-line"></div>
+
+            <div class="sidebar-footer-content">
+                <i class="bi bi-shield-check"></i>
+                <span>SITANDI TND</span>
+            </div>
+
+            <p>Administrasi Digital Terintegrasi</p>
+
+        </div>
+
+    </div>
+
+    <style>
+
+        /* =========================================
+           SITANDI SIDEBAR
+        ========================================= */
+
+        .sitandi-sidebar {
+            --sidebar-primary: #409b8e;
+            --sidebar-dark: #246e65;
+            --sidebar-text: #ffffff;
+
+            width: 250px;
+            min-width: 250px;
+
+            background: linear-gradient(
+                180deg,
+                #246e65 0%,
+                #32877b 42%,
+                #409b8e 100%
+            ) !important;
+
+            border-right: none;
+            box-shadow: 3px 0 18px rgba(24, 75, 67, 0.13) !important;
+        }
+
+        .sitandi-sidebar .sidebar {
+            display: flex;
+            flex-direction: column;
+
+            min-height: 100%;
+            height: 100%;
+
+            padding: 0 15px 18px !important;
+
+            overflow-x: hidden;
+            overflow-y: auto;
+
+            background: transparent !important;
+        }
+
+        /* =========================================
+           BRAND / LOGO
+        ========================================= */
+
+        .sitandi-sidebar .sidebar-brand {
+            position: relative;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            width: 100%;
+
+            margin: 0 !important;
+            padding: 45px 10px 25px !important;
+
+            text-align: center;
+
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        .sitandi-sidebar .sidebar-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            width: 76px;
+            height: 76px;
+
+            padding: 11px;
+            margin: 0 auto 14px;
+
+            background: #ffffff;
+
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+
+            box-shadow: 0 7px 20px rgba(16, 58, 52, 0.2);
+
+            overflow: visible;
+        }
+
+        .sitandi-sidebar .sidebar-logo img {
+            display: block;
+
+            width: 100%;
+            height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
+
+            object-fit: contain;
+        }
+
+        .sitandi-sidebar .sidebar-brand-title {
+            display: block;
+
+            margin: 0 0 6px !important;
+
+            color: #ffffff;
+
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+        }
+
+        .sitandi-sidebar .sidebar-brand-subtitle {
+            margin: 0 0 13px;
+
+            color: rgba(255, 255, 255, 0.82);
+
+            font-size: 11px;
+            font-weight: 400;
+        }
+
+        .sitandi-sidebar .sidebar-brand-badge {
+            display: inline-block;
+
+            padding: 6px 14px;
+
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.14);
+
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 1.1px;
+        }
+
+        /* =========================================
+           NAVIGATION
+        ========================================= */
+
+        .sitandi-sidebar .sidebar-navigation {
+            padding-top: 25px;
+        }
+
+        .sitandi-sidebar .sidebar-section-title {
+            margin: 0 0 14px 10px;
+
+            color: rgba(255, 255, 255, 0.65);
+
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+        }
+
+        .sitandi-sidebar .nav-sidebar {
+            gap: 8px;
+        }
+
+        .sitandi-sidebar .nav-sidebar > .nav-item {
+            width: 100%;
+        }
+
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link {
+            position: relative;
+
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            min-height: 49px;
+
+            margin: 0;
+            padding: 8px 11px;
+
+            color: rgba(255, 255, 255, 0.9);
+            background: transparent;
+
+            border: 1px solid transparent;
+            border-radius: 11px;
+
+            transition: all 0.22s ease;
+        }
+
+        /* Icon */
+        .sitandi-sidebar .nav-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            width: 35px;
+            height: 35px;
+
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 9px;
+
+            transition: all 0.22s ease;
+        }
+
+        .sitandi-sidebar .nav-icon-wrapper .nav-icon {
+            width: auto;
+            margin: 0;
+            font-size: 16px;
+        }
+
+        /* Text */
+        .sitandi-sidebar .nav-link p {
+            flex: 1;
+
+            margin: 0;
+
+            color: inherit;
+            font-size: 13px;
+            font-weight: 500;
+
+            white-space: normal;
+        }
+
+        /* Arrow */
+        .sitandi-sidebar .nav-arrow {
+            color: rgba(255, 255, 255, 0.5);
+
+            font-size: 11px;
+
+            opacity: 0;
+            transform: translateX(-4px);
+
+            transition: all 0.22s ease;
+        }
+
+        /* Hover */
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link:hover {
+            color: #ffffff;
+
+            background: rgba(255, 255, 255, 0.13);
+            border-color: rgba(255, 255, 255, 0.12);
+
+            transform: translateX(3px);
+        }
+
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link:hover
+        .nav-icon-wrapper {
+            color: #32877b;
+            background: #ffffff;
+        }
+
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link:hover
+        .nav-arrow {
+            opacity: 1;
+            transform: translateX(0);
+            color: #ffffff;
+        }
+
+        /* Active */
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link.active {
+            color: #286f65;
+
+            background: linear-gradient(
+                100deg,
+                #ffffff 0%,
+                #e8f5f0 100%
+            );
+
+            border-color: rgba(255, 255, 255, 0.6);
+
+            box-shadow:
+                0 4px 12px rgba(19, 69, 60, 0.13),
+                inset 3px 0 0 #b6e4d7;
+        }
+
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link.active
+        .nav-icon-wrapper {
+            color: #ffffff;
+
+            background: linear-gradient(
+                145deg,
+                #409b8e,
+                #32877b
+            );
+
+            border-color: transparent;
+
+            box-shadow: 0 3px 8px rgba(50, 135, 123, 0.2);
+        }
+
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link.active p {
+            color: #286f65;
+            font-weight: 700;
+        }
+
+        .sitandi-sidebar .nav-sidebar > .nav-item > .nav-link.active
+        .nav-arrow {
+            opacity: 1;
+            transform: translateX(0);
+            color: #409b8e;
+        }
+
+        /* =========================================
+           FOOTER
+        ========================================= */
+
+        .sitandi-sidebar .sidebar-footer {
+            margin-top: auto;
+            padding: 25px 4px 5px;
+        }
+
+        .sitandi-sidebar .sidebar-footer-line {
+            width: 100%;
+            height: 1px;
+
+            margin-bottom: 17px;
+
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .sitandi-sidebar .sidebar-footer-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            color: #ffffff;
+
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .sitandi-sidebar .sidebar-footer-content i {
+            font-size: 15px;
+        }
+
+        .sitandi-sidebar .sidebar-footer p {
+            margin: 6px 0 0;
+
+            color: rgba(255, 255, 255, 0.65);
+
+            font-size: 10px;
+            text-align: center;
+        }
+
+        /* =========================================
+           RESPONSIVE
+        ========================================= */
+
+        @media (max-width: 768px) {
+            .sitandi-sidebar {
+                box-shadow: none !important;
+            }
+        }
+
+    </style>
+
+</aside>
+
 </body>
 </html>

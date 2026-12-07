@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin - SITANDI</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/logo-tu.svg}">
 
     <!-- AdminLTE 4 CSS + Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" />
@@ -12,6 +13,281 @@
 
     <th:block th:replace="~{common/context-path :: context-path}"></th:block>
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+
+    <style>
+        :root {
+            --sitandi-primary: #409b8e;
+            --sitandi-primary-dark: #32877b;
+            --sitandi-primary-soft: #e8f4f1;
+            --sitandi-text: #263238;
+            --sitandi-muted: #7a8792;
+            --sitandi-border: #e3e9ec;
+            --sitandi-background: #f5f8fa;
+            --sitandi-card: #ffffff;
+            --sitandi-table-hover: #f3faf8;
+            --sitandi-chart-grid: rgba(120, 139, 145, 0.16);
+        }
+
+        /* Tema terang */
+        .app-main {
+            background: var(--sitandi-background);
+            color: var(--sitandi-text);
+        }
+
+        .app-main .container-fluid {
+            padding-left: 22px;
+            padding-right: 22px;
+        }
+
+        .app-main h1 {
+            color: var(--sitandi-text);
+            letter-spacing: -0.4px;
+        }
+
+        .app-main h1 > i,
+        .app-main h2 > i {
+            color: var(--sitandi-primary) !important;
+        }
+
+        .app-main .card {
+            color: var(--sitandi-text);
+            background: var(--sitandi-card);
+            border: 1px solid var(--sitandi-border);
+            border-radius: 13px;
+            box-shadow: 0 2px 8px rgba(35, 65, 75, 0.045);
+            overflow: hidden;
+        }
+
+        .app-main .card-header {
+            padding: 15px 18px;
+            color: var(--sitandi-text);
+            background: var(--sitandi-card);
+            border-bottom: 1px solid var(--sitandi-border);
+        }
+
+        .app-main .card-title {
+            color: var(--sitandi-text);
+            font-size: 15px;
+        }
+
+        .app-main .card-body {
+            padding: 18px;
+        }
+
+        #statsContainer .card,
+        #infografisContainer > .row .card {
+            height: 100%;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        #statsContainer .card:hover,
+        #infografisContainer > .row .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 16px rgba(35, 65, 75, 0.08);
+        }
+
+        #statsContainer .card-body,
+        #infografisContainer > .row .card-body {
+            padding: 18px;
+        }
+
+        #infografisContainer > .mb-3 p {
+            color: var(--sitandi-muted);
+        }
+
+        #periodePenggunaanTnde {
+            color: var(--sitandi-primary) !important;
+        }
+
+        /* Grafik dipersempit dan dipusatkan agar tidak memenuhi layar */
+        .dashboard-chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 285px;
+            margin: 0;
+        }
+
+        .dashboard-chart-wrapper canvas {
+            display: block;
+            max-width: 100%;
+        }
+
+        #infografisContainer .table {
+            margin-bottom: 0;
+            color: var(--sitandi-text);
+            border-color: var(--sitandi-border);
+            font-size: 13px;
+        }
+
+        #infografisContainer .table thead th {
+            padding: 12px 13px;
+            color: #326f67;
+            background: var(--sitandi-primary-soft);
+            border-bottom: 1px solid #d5e9e4;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        #infografisContainer .table tbody td {
+            padding: 11px 13px;
+            color: var(--sitandi-text);
+            vertical-align: middle;
+        }
+
+        .table-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .table-pagination-info {
+            color: var(--sitandi-muted);
+            font-size: 13px;
+        }
+
+        .table-pagination .pagination {
+            margin-bottom: 0;
+        }
+
+        .table-pagination .page-link {
+            color: var(--sitandi-primary-dark);
+            background: var(--sitandi-card);
+            border-color: var(--sitandi-border);
+            cursor: pointer;
+        }
+
+        .table-pagination .page-item.active .page-link {
+            color: #ffffff;
+            background-color: var(--sitandi-primary);
+            border-color: var(--sitandi-primary);
+        }
+
+        .table-pagination .page-item.disabled .page-link {
+            color: var(--sitandi-muted);
+            cursor: not-allowed;
+        }
+
+        /* Tema gelap: mendukung atribut Bootstrap dan class dark-mode AdminLTE */
+        html[data-bs-theme="dark"],
+        body[data-bs-theme="dark"],
+        body.dark-mode,
+        .dark-mode {
+            --sitandi-text: #e5ecef;
+            --sitandi-muted: #aab8bf;
+            --sitandi-border: #3b474d;
+            --sitandi-background: #20272b;
+            --sitandi-card: #293237;
+            --sitandi-table-hover: #34443f;
+            --sitandi-chart-grid: rgba(190, 207, 211, 0.13);
+            --sitandi-primary-soft: #29443f;
+        }
+
+        html[data-bs-theme="dark"] .app-main,
+        body[data-bs-theme="dark"] .app-main,
+        body.dark-mode .app-main,
+        .dark-mode .app-main {
+            background: var(--sitandi-background);
+            color: var(--sitandi-text);
+        }
+
+        html[data-bs-theme="dark"] .app-main .card,
+        body[data-bs-theme="dark"] .app-main .card,
+        body.dark-mode .app-main .card,
+        .dark-mode .app-main .card {
+            color: var(--sitandi-text);
+            background: var(--sitandi-card);
+            border-color: var(--sitandi-border);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.16);
+        }
+
+        html[data-bs-theme="dark"] .app-main .card-header,
+        body[data-bs-theme="dark"] .app-main .card-header,
+        body.dark-mode .app-main .card-header,
+        .dark-mode .app-main .card-header {
+            color: var(--sitandi-text);
+            background: #303b40;
+            border-bottom-color: var(--sitandi-border);
+        }
+
+        html[data-bs-theme="dark"] .app-main h1,
+        html[data-bs-theme="dark"] .app-main h2,
+        html[data-bs-theme="dark"] .app-main h3,
+        body[data-bs-theme="dark"] .app-main h1,
+        body[data-bs-theme="dark"] .app-main h2,
+        body[data-bs-theme="dark"] .app-main h3,
+        body.dark-mode .app-main h1,
+        body.dark-mode .app-main h2,
+        body.dark-mode .app-main h3,
+        .dark-mode .app-main h1,
+        .dark-mode .app-main h2,
+        .dark-mode .app-main h3 {
+            color: var(--sitandi-text);
+        }
+
+        html[data-bs-theme="dark"] #infografisContainer .table thead th,
+        body[data-bs-theme="dark"] #infografisContainer .table thead th,
+        body.dark-mode #infografisContainer .table thead th,
+        .dark-mode #infografisContainer .table thead th {
+            color: #c5e7e0 !important;
+            background-color: #2d4542 !important;
+            border-color: #405b56 !important;
+        }
+
+        html[data-bs-theme="dark"] #infografisContainer .table tbody td,
+        body[data-bs-theme="dark"] #infografisContainer .table tbody td,
+        body.dark-mode #infografisContainer .table tbody td,
+        .dark-mode #infografisContainer .table tbody td {
+            color: #dce5e8;
+            background: var(--sitandi-card);
+            border-color: var(--sitandi-border);
+        }
+
+        html[data-bs-theme="dark"] .table-pagination .page-link,
+        body[data-bs-theme="dark"] .table-pagination .page-link,
+        body.dark-mode .table-pagination .page-link,
+        .dark-mode .table-pagination .page-link {
+            color: #bfe7dc;
+            background: #293237;
+            border-color: #46545a;
+        }
+
+        html[data-bs-theme="dark"] .table-pagination .page-item.active .page-link,
+        body[data-bs-theme="dark"] .table-pagination .page-item.active .page-link,
+        body.dark-mode .table-pagination .page-item.active .page-link,
+        .dark-mode .table-pagination .page-item.active .page-link {
+            color: #ffffff;
+            background: var(--sitandi-primary-dark);
+            border-color: var(--sitandi-primary-dark);
+        }
+
+        @media (max-width: 576px) {
+            .app-main .container-fluid {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .dashboard-chart-wrapper {
+                height: 235px;
+            }
+
+            .table-pagination {
+                align-items: stretch;
+            }
+
+            .table-pagination {
+                flex-direction: column;
+            }
+
+            .table-pagination .pagination {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
 
@@ -27,7 +303,7 @@
         <main class="app-main">
             <div class="container-fluid mt-4 mb-4">
                 <h1 class="fs-2 fw-bold mb-4">
-                    <i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard
+                    <i class="bi bi-speedometer2 me-2"></i>Dashboard
                 </h1>
 
                 <!-- Loading spinner -->
@@ -44,10 +320,10 @@
                     <span id="pesanErrorStats">Gagal memuat statistik.</span>
                 </div>
 
-                <!-- Stats Cards -->
+                <!-- Stats Cards: hanya OPD dan Pengguna -->
                 <div id="statsContainer" class="row g-4 mb-4 d-none">
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="card">
+                    <div class="col-12 col-md-6">
+                        <div class="card h-100">
                             <div class="card-body">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="bg-primary-subtle text-primary-emphasis rounded-3 p-3 fs-3">
@@ -62,40 +338,8 @@
                         </div>
                     </div>
 
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="bg-success-subtle text-success-emphasis rounded-3 p-3 fs-3">
-                                        <i class="bi bi-diagram-3"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-body-secondary small mb-0">Total Bidang</p>
-                                        <p id="statBidang" class="fs-3 fw-bold mb-0">0</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="card">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="bg-warning-subtle text-warning-emphasis rounded-3 p-3 fs-3">
-                                        <i class="bi bi-people-fill"></i>
-                                    </div>
-                                    <div>
-                                        <p class="text-body-secondary small mb-0">Total Personal</p>
-                                        <p id="statPersonal" class="fs-3 fw-bold mb-0">0</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="card">
+                    <div class="col-12 col-md-6">
+                        <div class="card h-100">
                             <div class="card-body">
                                 <div class="d-flex align-items-center gap-3">
                                     <div class="bg-info-subtle text-info-emphasis rounded-3 p-3 fs-3">
@@ -119,9 +363,6 @@
                             <i class="bi bi-bar-chart-line me-2 text-primary"></i>
                             Infografis Penggunaan TNDE
                         </h2>
-                        <p class="text-body-secondary mb-0">
-                            Ringkasan penggunaan TNDE pada seluruh OPD
-                        </p>
                         <p id="periodePenggunaanTnde" class="small text-primary fw-semibold mt-2 mb-0">
                             Memuat periode data...
                         </p>
@@ -176,7 +417,9 @@
                                     </h3>
                                 </div>
                                 <div class="card-body">
-                                    <canvas id="chartPenggunaanTnde"></canvas>
+                                    <div class="dashboard-chart-wrapper">
+                                        <canvas id="chartPenggunaanTnde"></canvas>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -186,28 +429,20 @@
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title fw-semibold">
-                                Rincian Penggunaan TNDE per OPD
+                                Rincian Penggunaan TNDE
                             </h3>
                         </div>
                         <div class="card-body">
-                            <div class="mb-3">
-                                <label for="searchOpdTnde" class="form-label">Cari OPD</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
-                                    <input type="search" id="searchOpdTnde" class="form-control"
-                                           placeholder="Masukkan nama OPD..." autocomplete="off">
-                                </div>
-                            </div>
                             <div class="table-responsive">
-                            <table class="table table-bordered table-striped align-middle">
+                            <table class="table table-bordered table-striped table-hover align-middle">
                                 <thead>
                                     <tr>
-                                        <th>No.</th>
-                                        <th>Nama OPD</th>
-                                        <th>Surat Masuk</th>
-                                        <th>Surat Keluar</th>
-                                        <th>Disposisi</th>
-                                        <th>Total</th>
+                                        <th>NO.</th>
+                                        <th>NAMA OPD</th>
+                                        <th>SURAT MASUK</th>
+                                        <th>SURAT KELUAR</th>
+                                        <th>DISPOSISI</th>
+                                        <th>TOTAL</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tabelPenggunaanTnde">
@@ -216,6 +451,16 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            </div>
+
+                            <div class="table-pagination">
+                                <div id="infoPaginationOpd" class="table-pagination-info">
+                                    Menampilkan 0–0 dari 0 data
+                                </div>
+                                <nav aria-label="Navigasi halaman tabel penggunaan TNDE">
+                                    <ul id="paginationOpd" class="pagination pagination-sm">
+                                    </ul>
+                                </nav>
                             </div>
                         </div>
                     </div>
@@ -246,8 +491,6 @@
         var statsContainer = document.getElementById('statsContainer');
 
         var statOpd = document.getElementById('statOpd');
-        var statBidang = document.getElementById('statBidang');
-        var statPersonal = document.getElementById('statPersonal');
         var statPengguna = document.getElementById('statPengguna');
 
         function muatStatistik() {
@@ -270,12 +513,19 @@
             .then(function(data) {
                 loadingStats.classList.add('d-none');
 
-                statOpd.textContent = data.totalOpd || 0;
-                statBidang.textContent = data.totalBidang || 0;
-                statPersonal.textContent = data.totalPersonal || 0;
-                statPengguna.textContent = data.totalPengguna || 0;
+                // Endpoint mengembalikan data statistik untuk ADMIN.
+                // Untuk USER, responsnya kosong ({}), sehingga kartu statistik global disembunyikan.
+                const isAdmin = data &&
+                    (Object.prototype.hasOwnProperty.call(data, 'totalOpd') ||
+                     Object.prototype.hasOwnProperty.call(data, 'totalPengguna'));
 
-                statsContainer.classList.remove('d-none');
+                if (isAdmin) {
+                    statOpd.textContent = data.totalOpd ?? 0;
+                    statPengguna.textContent = data.totalPengguna ?? 0;
+                    statsContainer.classList.remove('d-none');
+                } else {
+                    statsContainer.classList.add('d-none');
+                }
             })
             .catch(function(err) {
                 if (err === 'Unauthorized') return;
@@ -348,31 +598,40 @@
                     periodeElement.textContent = 'Periode data belum tersedia';
                 }
 
-                // Tampilkan tabel rincian OPD dan aktifkan pencarian
+                // Tabel rincian OPD tanpa pencarian; pagination tetap tersedia untuk ADMIN.
                 const daftarOpd = data.data || [];
                 const tabel = document.getElementById('tabelPenggunaanTnde');
-                const inputSearchOpd = document.getElementById('searchOpdTnde');
+                const infoPaginationOpd = document.getElementById('infoPaginationOpd');
+                const paginationOpd = document.getElementById('paginationOpd');
+                const BARIS_PER_HALAMAN = 15;
+                let halamanOpd = 1;
 
-                function renderTabelOpd(keyword) {
-                    const hasilFilter = daftarOpd.filter(function(opd) {
-                        return String(opd.namaOpd || '').toLowerCase().includes(keyword.toLowerCase());
-                    });
+                function renderTabelOpd() {
+                    const totalData = daftarOpd.length;
+                    const totalHalaman = Math.ceil(totalData / BARIS_PER_HALAMAN);
+                    halamanOpd = Math.max(1, Math.min(halamanOpd, totalHalaman || 1));
 
-                    if (hasilFilter.length === 0) {
+                    if (totalData === 0) {
                         tabel.innerHTML = `
                             <tr>
-                                <td colspan="6" class="text-center">
-                                    ${daftarOpd.length === 0 ? 'Belum ada data penggunaan TNDE.' : 'OPD tidak ditemukan.'}
+                                <td colspan="6" class="text-center text-body-secondary py-4">
+                                    Belum ada data penggunaan TNDE.
                                 </td>
                             </tr>
                         `;
+                        infoPaginationOpd.textContent = 'Menampilkan 0–0 dari 0 data';
+                        paginationOpd.innerHTML = '';
                         return;
                     }
 
-                    tabel.innerHTML = hasilFilter.map(function(opd, index) {
+                    const awal = (halamanOpd - 1) * BARIS_PER_HALAMAN;
+                    const akhir = Math.min(awal + BARIS_PER_HALAMAN, totalData);
+                    const dataHalaman = daftarOpd.slice(awal, akhir);
+
+                    tabel.innerHTML = dataHalaman.map(function(opd, index) {
                         return `
                             <tr>
-                                <td>${index + 1}</td>
+                                <td>${awal + index + 1}</td>
                                 <td>${escapeHtml(opd.namaOpd || '-')}</td>
                                 <td class="text-end">${formatAngka(opd.suratMasuk)}</td>
                                 <td class="text-end">${formatAngka(opd.suratKeluar)}</td>
@@ -381,12 +640,59 @@
                             </tr>
                         `;
                     }).join('');
+
+                    infoPaginationOpd.textContent =
+                        `Menampilkan ${awal + 1}–${akhir} dari ${totalData} data`;
+
+                    renderNavigasiPagination(totalHalaman);
                 }
 
-                renderTabelOpd('');
-                inputSearchOpd.addEventListener('input', function() {
-                    renderTabelOpd(this.value.trim());
+                function renderNavigasiPagination(totalHalaman) {
+                    if (totalHalaman <= 1) {
+                        paginationOpd.innerHTML = '';
+                        return;
+                    }
+
+                    let htmlPagination = `
+                        <li class="page-item ${halamanOpd === 1 ? 'disabled' : ''}">
+                            <button class="page-link" type="button" data-page="${halamanOpd - 1}"
+                                aria-label="Halaman sebelumnya">
+                                <i class="bi bi-chevron-left"></i>
+                            </button>
+                        </li>
+                    `;
+
+                    for (let halaman = 1; halaman <= totalHalaman; halaman++) {
+                        htmlPagination += `
+                            <li class="page-item ${halaman === halamanOpd ? 'active' : ''}">
+                                <button class="page-link" type="button" data-page="${halaman}">
+                                    ${halaman}
+                                </button>
+                            </li>
+                        `;
+                    }
+
+                    htmlPagination += `
+                        <li class="page-item ${halamanOpd === totalHalaman ? 'disabled' : ''}">
+                            <button class="page-link" type="button" data-page="${halamanOpd + 1}"
+                                aria-label="Halaman berikutnya">
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </li>
+                    `;
+
+                    paginationOpd.innerHTML = htmlPagination;
+                }
+
+                paginationOpd.addEventListener('click', function(event) {
+                    const tombolHalaman = event.target.closest('button[data-page]');
+                    if (!tombolHalaman || tombolHalaman.closest('.disabled')) return;
+
+                    halamanOpd = Number(tombolHalaman.dataset.page);
+                    renderTabelOpd();
                 });
+
+                renderTabelOpd();
 
                 // Grafik perbandingan tiga indikator
                 const canvas = document.getElementById('chartPenggunaanTnde');
@@ -395,33 +701,225 @@
                     chartPenggunaanTnde.destroy();
                 }
 
+                // Siapkan nilai numerik agar sumbu dan label grafik akurat.
+                const nilaiGrafik = [
+                    Number(data.totalSuratMasuk) || 0,
+                    Number(data.totalSuratKeluar) || 0,
+                    Number(data.totalDisposisi) || 0
+                ].map(function(nilai) {
+                    return Number.isFinite(nilai) && nilai > 0 ? nilai : 0;
+                });
+
+                const nilaiMaksimum = Math.max(...nilaiGrafik);
+                const targetJumlahInterval = 5;
+
+                // Tentukan interval sumbu Y berdasarkan rentang data.
+                function hitungStepSize(nilai) {
+                    if (nilai <= 0) return 1;
+
+                    const nilaiMentah = nilai / targetJumlahInterval;
+                    const pangkat = Math.pow(10, Math.floor(Math.log10(nilaiMentah)));
+                    const pecahan = nilaiMentah / pangkat;
+
+                    let angkaBagus;
+                    if (pecahan <= 1) angkaBagus = 1;
+                    else if (pecahan <= 2) angkaBagus = 2;
+                    else if (pecahan <= 2.5) angkaBagus = 2.5;
+                    else if (pecahan <= 5) angkaBagus = 5;
+                    else angkaBagus = 10;
+
+                    return angkaBagus * pangkat;
+                }
+
+                const stepSize = hitungStepSize(nilaiMaksimum);
+                const batasAtas = nilaiMaksimum > 0
+                    ? Math.ceil(nilaiMaksimum / stepSize) * stepSize
+                    : 5;
+
+                // Plugin untuk menampilkan angka tepat di atas setiap batang.
+                function temaGrafikSaatIni() {
+                    const rootStyle = getComputedStyle(document.documentElement);
+                    const bodyStyle = getComputedStyle(document.body);
+                    const warnaTeks = rootStyle.getPropertyValue('--sitandi-text').trim()
+                        || bodyStyle.color
+                        || '#52616a';
+                    const warnaMuted = rootStyle.getPropertyValue('--sitandi-muted').trim()
+                        || '#7a8792';
+                    const warnaGrid = rootStyle.getPropertyValue('--sitandi-chart-grid').trim()
+                        || 'rgba(120, 139, 145, 0.16)';
+
+                    return { warnaTeks, warnaMuted, warnaGrid };
+                }
+
+                const labelNilaiGrafik = {
+                    id: 'labelNilaiGrafik',
+                    afterDatasetsDraw(chart) {
+                        const context = chart.ctx;
+                        const meta = chart.getDatasetMeta(0);
+                        const warnaTema = temaGrafikSaatIni();
+
+                        context.save();
+                        context.font = '600 11px Segoe UI, Arial, sans-serif';
+                        context.fillStyle = warnaTema.warnaMuted;
+                        context.textAlign = 'center';
+                        context.textBaseline = 'bottom';
+
+                        meta.data.forEach(function(bar, index) {
+                            const posisi = bar.tooltipPosition();
+                            context.fillText(
+                                formatAngka(nilaiGrafik[index]),
+                                posisi.x,
+                                posisi.y - 7
+                            );
+                        });
+
+                        context.restore();
+                    }
+                };
+
                 chartPenggunaanTnde = new Chart(canvas, {
                     type: 'bar',
                     data: {
                         labels: ['Surat Masuk', 'Surat Keluar', 'Disposisi'],
                         datasets: [{
                             label: 'Jumlah Penggunaan',
-                            data: [
-                                data.totalSuratMasuk || 0,
-                                data.totalSuratKeluar || 0,
-                                data.totalDisposisi || 0
-                            ]
+                            data: nilaiGrafik,
+                            backgroundColor: [
+                                'rgba(64, 155, 142, 0.82)',
+                                'rgba(64, 155, 142, 0.62)',
+                                'rgba(64, 155, 142, 0.42)'
+                            ],
+                            hoverBackgroundColor: [
+                                '#32877b',
+                                '#32877b',
+                                '#32877b'
+                            ],
+                            borderColor: '#409b8e',
+                            borderWidth: 1,
+                            borderRadius: 7,
+                            borderSkipped: false,
+                            maxBarThickness: 78,
+                            categoryPercentage: 0.58,
+                            barPercentage: 0.78
                         }]
                     },
+                    plugins: [labelNilaiGrafik],
                     options: {
                         responsive: true,
-                        maintainAspectRatio: true,
+                        maintainAspectRatio: false,
+                        layout: {
+                            padding: {
+                                top: 24,
+                                right: 12,
+                                left: 4,
+                                bottom: 0
+                            }
+                        },
+                        interaction: {
+                            mode: 'index',
+                            intersect: false
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                align: 'center',
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: 'rectRounded',
+                                    boxWidth: 10,
+                                    boxHeight: 10,
+                                    padding: 18,
+                                    color: temaGrafikSaatIni().warnaMuted,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                enabled: true,
+                                backgroundColor: '#263b3a',
+                                titleColor: '#ffffff',
+                                bodyColor: '#ffffff',
+                                padding: 11,
+                                displayColors: false,
+                                callbacks: {
+                                    label: function(context) {
+                                        return ' ' + formatAngka(context.parsed.y) + ' penggunaan';
+                                    }
+                                }
+                            }
+                        },
                         scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                border: {
+                                    display: false
+                                },
+                                ticks: {
+                                    color: temaGrafikSaatIni().warnaMuted,
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
                             y: {
                                 beginAtZero: true,
+                                min: 0,
+                                max: batasAtas,
+                                bounds: 'ticks',
+                                grace: '0%',
                                 ticks: {
-                                    precision: 0
+                                    stepSize: stepSize,
+                                    precision: 0,
+                                    color: temaGrafikSaatIni().warnaMuted,
+                                    padding: 9,
+                                    font: {
+                                        size: 10
+                                    },
+                                    callback: function(value) {
+                                        return formatAngka(value);
+                                    }
+                                },
+                                grid: {
+                                    color: temaGrafikSaatIni().warnaGrid,
+                                    drawTicks: false
+                                },
+                                border: {
+                                    display: false
                                 }
                             }
                         }
                     }
                 });
 
+                // Perbarui warna teks dan grid grafik saat tema terang/gelap berubah.
+                function perbaruiTemaGrafik() {
+                    if (!chartPenggunaanTnde) return;
+
+                    const warnaTema = temaGrafikSaatIni();
+                    chartPenggunaanTnde.options.plugins.legend.labels.color = warnaTema.warnaMuted;
+                    chartPenggunaanTnde.options.scales.x.ticks.color = warnaTema.warnaMuted;
+                    chartPenggunaanTnde.options.scales.y.ticks.color = warnaTema.warnaMuted;
+                    chartPenggunaanTnde.options.scales.y.grid.color = warnaTema.warnaGrid;
+                    chartPenggunaanTnde.update('none');
+                }
+
+                if (!window.sitandiChartThemeObserver) {
+                    window.sitandiChartThemeObserver = new MutationObserver(perbaruiTemaGrafik);
+                    window.sitandiChartThemeObserver.observe(document.documentElement, {
+                        attributes: true,
+                        attributeFilter: ['class', 'data-bs-theme']
+                    });
+                    window.sitandiChartThemeObserver.observe(document.body, {
+                        attributes: true,
+                        attributeFilter: ['class', 'data-bs-theme']
+                    });
+                }
+
+                perbaruiTemaGrafik();
                 container.classList.remove('d-none');
             })
             .catch(function(error) {
