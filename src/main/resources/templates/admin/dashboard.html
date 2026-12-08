@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<html lang="id" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -433,6 +433,16 @@
                             </h3>
                         </div>
                         <div class="card-body">
+                            <!-- Pencarian hanya ditampilkan untuk ADMIN -->
+                            <div class="mb-3" sec:authorize="hasRole('ADMIN')">
+                                <input
+                                    type="text"
+                                    id="searchInfografisOpd"
+                                    class="form-control"
+                                    placeholder="Cari nama OPD..."
+                                    autocomplete="off">
+                            </div>
+
                             <div class="table-responsive">
                             <table class="table table-bordered table-striped table-hover align-middle">
                                 <thead>
@@ -598,24 +608,31 @@
                     periodeElement.textContent = 'Periode data belum tersedia';
                 }
 
-                // Tabel rincian OPD tanpa pencarian; pagination tetap tersedia untuk ADMIN.
+                // Pencarian nama OPD hanya tersedia untuk ADMIN.
                 const daftarOpd = data.data || [];
+                let daftarOpdTampil = [...daftarOpd];
+
                 const tabel = document.getElementById('tabelPenggunaanTnde');
                 const infoPaginationOpd = document.getElementById('infoPaginationOpd');
                 const paginationOpd = document.getElementById('paginationOpd');
+                const searchInfografisOpd = document.getElementById('searchInfografisOpd');
                 const BARIS_PER_HALAMAN = 15;
                 let halamanOpd = 1;
 
                 function renderTabelOpd() {
-                    const totalData = daftarOpd.length;
+                    const totalData = daftarOpdTampil.length;
                     const totalHalaman = Math.ceil(totalData / BARIS_PER_HALAMAN);
                     halamanOpd = Math.max(1, Math.min(halamanOpd, totalHalaman || 1));
 
                     if (totalData === 0) {
+                        const pesanKosong = daftarOpd.length === 0
+                            ? 'Belum ada data penggunaan TNDE.'
+                            : 'Tidak ada OPD yang sesuai dengan pencarian.';
+
                         tabel.innerHTML = `
                             <tr>
                                 <td colspan="6" class="text-center text-body-secondary py-4">
-                                    Belum ada data penggunaan TNDE.
+                                    ${pesanKosong}
                                 </td>
                             </tr>
                         `;
@@ -626,7 +643,7 @@
 
                     const awal = (halamanOpd - 1) * BARIS_PER_HALAMAN;
                     const akhir = Math.min(awal + BARIS_PER_HALAMAN, totalData);
-                    const dataHalaman = daftarOpd.slice(awal, akhir);
+                    const dataHalaman = daftarOpdTampil.slice(awal, akhir);
 
                     tabel.innerHTML = dataHalaman.map(function(opd, index) {
                         return `
@@ -693,6 +710,22 @@
                 });
 
                 renderTabelOpd();
+
+                // Filter nama OPD secara langsung untuk ADMIN.
+                if (searchInfografisOpd) {
+                    searchInfografisOpd.addEventListener('input', function() {
+                        const keyword = this.value.trim().toLowerCase();
+
+                        daftarOpdTampil = daftarOpd.filter(function(opd) {
+                            return String(opd.namaOpd || '')
+                                .toLowerCase()
+                                .includes(keyword);
+                        });
+
+                        halamanOpd = 1;
+                        renderTabelOpd();
+                    });
+                }
 
                 // Grafik perbandingan tiga indikator
                 const canvas = document.getElementById('chartPenggunaanTnde');
