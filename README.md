@@ -70,7 +70,7 @@ Setiap OPD memiliki satu data penggunaan yang diperbarui sesuai periode pelapora
 - Java 21
 - Spring Boot
 - Apache Maven
-- MySQL 8.x
+- XAMPP
 - AdminLTE 4
 - HTML
 - CSS
@@ -82,7 +82,7 @@ Sebelum menjalankan aplikasi, pastikan perangkat telah memiliki:
 
 - Java Development Kit (JDK) 21.
 - Apache Maven.
-- MySQL 8.x atau XAMPP.
+- XAMPP.
 
 ## Konfigurasi dan Menjalankan Aplikasi (Development)
 
@@ -147,7 +147,6 @@ Database `sitandi` sekarang siap digunakan oleh aplikasi.
 Siapkan environment variable yang diperlukan, seperti:
 
 - `JWT_SECRET`
-- `MAILTRAP_API_TOKEN`
 
 Pastikan nilai konfigurasi telah disesuaikan dengan lingkungan pengembangan yang digunakan.
 
@@ -163,3 +162,23 @@ Perintah tersebut menjalankan aplikasi Spring Boot dengan melewati proses penguj
 
 Buka browser dan akses alamat berikut:
 http://localhost:8080/
+
+## Pengembangan Selanjutnya
+
+### 1. Pengembangan Notifikasi
+- Menambahkan sistem notifikasi untuk menyampaikan informasi terkait aktivitas penting dalam aplikasi.
+- Memberikan pemberitahuan apabila terdapat perubahan atau pembaruan data penggunaan TNDE.
+
+### 2. Optimalisasi Performa Aplikasi
+- Meningkatkan responsivitas antarmuka aplikasi pada berbagai ukuran layar dan perangkat.
+- Mengoptimalkan proses pencarian dan penyaringan data agar lebih cepat dan efisien.
+
+### 3. Pengembangan Manajemen Periode Pelaporan
+- Menyediakan pengelolaan periode pelaporan yang lebih fleksibel.
+- Menampilkan riwayat data penggunaan TNDE berdasarkan periode pelaporan.
+- Menyediakan fitur perbandingan data penggunaan TNDE antarperiode.
+
+### 4. Optimalisasi Fitur Surat Masuk
+- Mengevaluasi fungsionalitas fitur Surat Masuk yang telah tersedia.
+- Memperbaiki dan menyempurnakan fungsi fitur agar dapat berjalan sesuai kebutuhan aplikasi.
+- Mengoptimalkan proses pengelolaan dan pemantauan data surat masuk.
